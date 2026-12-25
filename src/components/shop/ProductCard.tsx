@@ -1,22 +1,25 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
 import { useState } from "react";
 import type { Product } from "@/lib/types";
-import { displayName, priceLabel, productType, sizeLabel } from "@/lib/catalog";
+import { displayName, otherSizes, priceLabel, productType, sizeLabel } from "@/lib/catalog";
 import { hasLook, lookFor } from "@/lib/data/style";
 import { SmartImage, imageExists, imageRatio } from "../ui/SmartImage";
 import { WishHeart } from "./WishHeart";
 
 /**
  * A product, gallery style. The photograph sits in a fixed frame (4:5 unless told otherwise), so
- * nothing moves while it loads, over a pale ground of its own colour. On hover or keyboard focus
- * the photo eases in a touch and the second photo develops over it; that second photo is only
- * fetched once the card is first pointed at, so a grid of cards loads one picture each.
+ * nothing moves while it loads, over a pale ground of its own colour. Every photo is shown whole and
+ * at the same scale (see CardPhoto), so the bottles in a grid line up at one size, caps and all.
+ * On hover or keyboard focus the photo eases in a touch and the second photo develops over it; that
+ * second photo is only fetched once the card is first pointed at, so a grid of cards loads one
+ * picture each.
  * Below: the name set like the label, the pack, the size and family beside the price (on a phone,
- * above it), then the Signature and Sold out marks. The marks stay off the photograph: on a narrow
- * card any corner of the frame is over the bottle, and they would hide its cap.
+ * above it), then the Signature, other sizes and Sold out marks. The marks stay off the photograph:
+ * on a narrow card any corner of the frame is over the bottle, and they would hide its cap.
  * The hover is CSS, so the pointer costs no script.
  */
 
@@ -27,12 +30,43 @@ const frameShape = (ratio: string) => {
 };
 
 /**
- * `sizes` gives the card's width; a photo wider than the frame (a square one in a 4:5 card) is drawn
- * wider than that, by the ratio of the two shapes. Each width is scaled by that much, so the browser
- * fetches a file sharp enough for the drawn photo. Widths in media conditions are left alone.
+ * A product photo, whole, at one scale on every card. The photo is fitted inside the frame, never
+ * cropped. Where its shape differs from the frame's (a square perfume shot in a 4:5 card, a 3:4 pack
+ * of minis), the space left is filled with the same photo, enlarged and blurred, and the photo's edge
+ * melts into it. So each bottle shows with its cap, at the same size, with the same room around it.
+ * The blurred copy asks for the same `sizes`, so it is the same file: no second download.
+ * A photo whose shape is not known here (a backend URL, until it is scanned) is fitted the same way,
+ * without the melted edge.
  */
-const widen = (sizes: string, by: number) =>
-  by <= 1.01 ? sizes : sizes.replace(/(\d+(?:\.\d+)?)(vw|px)(?=\s*(?:,|$))/g, (_, n: string, unit: string) => `${Math.round(+n * by)}${unit}`);
+function CardPhoto({ src, alt, sizes, priority, tone, frame }: {
+  src: string; alt: string; sizes: string; priority?: boolean; tone?: string; frame: number;
+}) {
+  const r = imageRatio(src);
+  // the photo's box as a share of the frame: full width (bands above and below) or full height (bands at the sides)
+  const fit = r == null ? null : r >= frame ? { w: 1, h: frame / r } : { w: r / frame, h: 1 };
+  const banded = !fit || fit.w < 0.99 || fit.h < 0.99;
+  // a short melt: the caps of the closest-cropped photos sit 3% below their top edge
+  const melt = fit && banded
+    ? fit.h < 1
+      ? "linear-gradient(180deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%)"
+      : "linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%)"
+    : undefined;
+  return (
+    <div className="relative h-full w-full overflow-hidden" style={{ backgroundColor: tone ?? "var(--color-champagne)" }}>
+      {banded && imageExists(src) && (
+        <Image src={src} alt="" aria-hidden fill sizes={sizes} className="img-develop scale-125 object-cover opacity-90 blur-xl saturate-[1.08]" />
+      )}
+      <div
+        className="absolute"
+        style={fit
+          ? { width: `${fit.w * 100}%`, height: `${fit.h * 100}%`, left: `${(1 - fit.w) * 50}%`, top: `${(1 - fit.h) * 50}%`, maskImage: melt, WebkitMaskImage: melt }
+          : { inset: 0 }}
+      >
+        <SmartImage src={src} alt={alt} sizes={sizes} priority={priority} tone="transparent" className="h-full w-full" imgClassName={fit ? undefined : "!object-contain"} />
+      </div>
+    </div>
+  );
+}
 
 export function ProductCard({
   product: p, priority, className, sizes = "(max-width: 640px) 70vw, (max-width: 1024px) 40vw, 24vw", ratio = "aspect-[4/5]",
@@ -44,12 +78,13 @@ export function ProductCard({
   const look = lookFor(p.slug);
   const perfume = productType(p) === "perfume";
   const meta = [size, p.family ?? (p.shop_line ? p.category : null)].filter(Boolean).join(" · ");
+  const also = otherSizes(p);
   const wake = () => setWarm(true);
-  const drawn = widen(sizes, Math.max(1, (imageRatio(p.image_url) ?? 1) / frameShape(ratio)));
+  const frame = frameShape(ratio);
 
   return (
     <article className={clsx("group relative", className)} onPointerEnter={wake} onFocus={wake}>
-      <Link href={`/product/${p.slug}`} className="block" aria-label={`${displayName(p)}, ${priceLabel(p)}${soldOut ? ", sold out" : ""}`}>
+      <Link href={`/product/${p.slug}`} className="block" aria-label={`${displayName(p)}, ${[size, priceLabel(p)].filter(Boolean).join(", ")}${also ? `, ${also.toLowerCase()}` : ""}${soldOut ? ", sold out" : ""}`}>
         <div className={clsx("relative overflow-hidden bg-porcelain", ratio)}>
           <div
             className={clsx(
@@ -57,11 +92,11 @@ export function ProductCard({
               soldOut && "grayscale-[40%]",
             )}
           >
-            <SmartImage src={p.image_url} alt={displayName(p)} sizes={drawn} priority={priority} tone={look.tint} className="h-full w-full" />
+            <CardPhoto src={p.image_url} alt={displayName(p)} sizes={sizes} priority={priority} tone={look.tint} frame={frame} />
           </div>
           {second && warm && (
             <div className="absolute inset-0 opacity-0 transition-opacity duration-700 ease-[var(--ease-soft)] group-hover:opacity-100 group-has-[:focus-visible]:opacity-100">
-              <SmartImage src={second} alt="" sizes={drawn} tone={look.tint} className="h-full w-full" />
+              <CardPhoto src={second} alt="" sizes={sizes} tone={look.tint} frame={frame} />
             </div>
           )}
           {/* a hairline keeps pale photos from melting into the page */}
@@ -85,7 +120,7 @@ export function ProductCard({
             </p>
             <p className="shrink-0 text-[0.9rem] font-semibold tabular-nums text-ink">{priceLabel(p)}</p>
           </div>
-          {(p.featured_signature || soldOut) && (
+          {(p.featured_signature || also || soldOut) && (
             <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.58rem] font-bold uppercase tracking-[0.24em]">
               {p.featured_signature && (
                 <span className="inline-flex items-center gap-1.5 text-gold-deep">
@@ -93,6 +128,7 @@ export function ProductCard({
                   Signature
                 </span>
               )}
+              {also && <span className="text-muted">{also}</span>}
               {soldOut && <span className="text-burgundy">Sold out</span>}
             </p>
           )}

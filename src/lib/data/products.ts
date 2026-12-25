@@ -2,7 +2,8 @@ import type { Product, SizeOption } from "../types";
 import productPhotos from "./product-images.json";
 
 /**
- * SAMPLE DATA — the 55 live products as listed in the content brief (part 4).
+ * SAMPLE DATA — the live products as listed in the content brief (part 4), with the client's later changes
+ * (December 2026: perfumes in 100 ml and 50 ml, minis in packs only).
  * When Supabase is connected, replace `products` with rows from the products table;
  * the field names already match, and so do the slugs (they are the live ones).
  *
@@ -65,8 +66,8 @@ interface PerfumeSeed {
   for: "women" | "men";
   category: string;
   family: string;
+  /** The 50 ml price. */
   price: number;
-  options?: SizeOption[];
   notes: [string, string, string];
   vibe: string[];
   bestFor: string[];
@@ -85,7 +86,15 @@ function perfumeDescription(p: PerfumeSeed): string {
   return `${familyLine}${notesLine} The mood is ${vibe}. Wear it for ${best}.`;
 }
 
+/**
+ * Every perfume comes in 100 ml and 50 ml. The client set the 100 ml prices by the 50 ml price
+ * (December 2026): ₹699 → ₹1,399, ₹799 → ₹1,599, ₹899 → ₹1,799.
+ */
+const PRICE_100ML: Record<number, number> = { 699: 1399, 799: 1599, 899: 1799 };
+
 function perfume(p: PerfumeSeed): Product {
+  const big = PRICE_100ML[p.price];
+  const options: SizeOption[] = big ? [{ ml: 50, price_aed: p.price }, { ml: 100, price_aed: big }] : [];
   return make({
     slug: p.slug,
     name: p.name,
@@ -93,10 +102,12 @@ function perfume(p: PerfumeSeed): Product {
     category: p.category,
     family: p.family,
     concentration: "Eau de Parfum",
-    price_aed: p.price,
-    size_ml: 50,
+    // 100 ml is the size shown first: cards show its price, and a product page opens on it
+    // (price_aed and size_ml describe that size; the page offers every row of size_options).
+    price_aed: big ?? p.price,
+    size_ml: big ? 100 : 50,
     size_unit: "ml",
-    size_options: p.options ?? [],
+    size_options: options,
     short_description: `Vibe: ${p.vibe.join(" • ")} Best For: ${p.bestFor.join(" • ")}`,
     description: perfumeDescription(p),
     notes_top: list(p.notes[0]),
@@ -108,7 +119,6 @@ function perfume(p: PerfumeSeed): Product {
 
 const perfumes: Product[] = [
   perfume({ slug: "sunshine-in-a-bottle", name: "DVYN", for: "women", category: "Floral", family: "Floral Fruity", price: 699,
-    options: [{ ml: 50, price_aed: 699 }, { ml: 100, price_aed: 1299 }],
     notes: ["Bright", "Playful", "Feminine"], vibe: ["Bright", "Playful", "Feminine"], bestFor: ["Daytime", "Summer", "Beach & vacations"] }),
   perfume({ slug: "bold-femininity", name: "INTENZA", for: "women", category: "Floral", family: "Floral Amber", price: 899,
     notes: ["Lavender", "Orchid", "Vanilla"], vibe: ["Bold", "Sensual", "Elegant"], bestFor: ["Evening", "Fall/Winter", "Special occasions"], signature: true }),
@@ -138,19 +148,21 @@ const perfumes: Product[] = [
 /* Minis                                                               */
 /* ------------------------------------------------------------------ */
 
-const mini = (slug: string, name: string, pack: string | null, price: number, short: string) =>
+const mini = (slug: string, name: string, pack: string, price: number, short: string) =>
   make({
     slug, name, collection: "unisex", category: "Perfume Minis", family: null, concentration: "Eau de Parfum",
     price_aed: price, size_ml: 10, size_unit: "ml", pack_label: pack, short_description: short,
-    description: `${short} Each bottle holds 10 ml of Meraki Blends eau de parfum.`,
+    description: `${short} Each bottle holds 10 ml of Meraki Blends eau de parfum, and you choose the perfumes that go in the pack.`,
     featured_minis: true,
   });
 
+// Minis are sold in packs of 4, 6 and 12 only; the buyer picks the perfumes for each pack on its page.
+// (The single "Meraki Perfume Mini", ₹120, is off the site. The pack of 6 line said "Four" on the
+// live site, a copy slip.)
 const minis: Product[] = [
   mini("meraki-perfume-minis", "Meraki Perfume Minis", "Pack of 4", 399, "Four signature fragrances in one travel-friendly luxury set."),
-  mini("meraki-perfume-minis-pack-of-6", "Meraki Perfume Minis", "Pack of 6", 699, "Four signature fragrances in one travel-friendly luxury set."),
+  mini("meraki-perfume-minis-pack-of-6", "Meraki Perfume Minis", "Pack of 6", 699, "Six signature fragrances in one travel-friendly luxury set."),
   mini("meraki-perfume-minis-pack-of-12", "Meraki Perfume Minis", "Pack of 12", 1199, "Experience all 12 signature Meraki fragrances in one luxurious travel-friendly collection."),
-  mini("meraki-perfume-mini", "Meraki Perfume Mini", null, 120, "A premium 10 ml Eau De Parfum, perfect for travel and everyday elegance."),
 ];
 
 /* ------------------------------------------------------------------ */

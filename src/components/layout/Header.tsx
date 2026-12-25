@@ -23,20 +23,20 @@ export const mainNav = [
   { label: "Home", href: "/" },
   { label: "Shop all", href: "/shop", children: shopLinks },
   { label: "Why Meraki", href: "/why-miraki" },
-  { label: "Gift hampers", href: "/shop#hampers" },
+  { label: "Bulk orders", href: "/bulk-orders" },
   { label: "Our story", href: "/story" },
   { label: "Visit us", href: "/locations" },
 ];
 
-/** The six links either side of the mark: four on the left, so "Gift hampers" sits beside
- *  "Why Meraki", and two on the right, before the icons. */
+/** The six links either side of the mark: four on the left, so "Bulk orders" sits beside
+ *  "Why Meraki" (where "Gift hampers" was), and two on the right, before the icons. */
 const navLeft = mainNav.slice(0, 4);
 const navRight = mainNav.slice(4);
 
 const megaCards = [
   { label: "Perfume for him", href: "/shop?collection=men", img: "/images/editorial/midnight-saffron.webp" },
   { label: "Perfume for her", href: "/shop?collection=women", img: "/images/editorial/scarlet.webp" },
-  { label: "Gift hampers", href: "/shop#hampers", img: "/images/hampers/osm-royale-box.webp" },
+  { label: "Perfume minis", href: "/shop?type=minis", img: "/images/products/meraki-perfume-minis-pack-of-12-0.webp" },
 ];
 
 /**
@@ -97,7 +97,7 @@ export function Header() {
     setViaKeys(e.detail === 0); // a click made with Enter or Space carries no pointer detail
     setMega((m) => !m);
   };
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href.split(/[?#]/)[0]) && href !== "/shop#hampers");
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href.split(/[?#]/)[0]));
 
   return (
     <motion.header

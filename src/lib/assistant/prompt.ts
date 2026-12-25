@@ -78,8 +78,11 @@ Store policies:
 - Refunds: ${c.refunds}
 - Cancelling: ${c.cancel}
 - Tracking: ${c.track}
-- Buying: open the product's page, choose a size and press Buy now. Checkout has a field for a coupon code; never suggest or invent codes.
-- Gift hampers: ${c.gifts} Hampers have no fixed price: each is put together to order on WhatsApp, for the customer's occasion and budget. ${c.giftsCustom}
+- Buying: open the product's page, choose a size (for a minis pack, choose the perfumes that go in it) and press Buy now. Checkout has a field for a coupon code; never suggest or invent codes.
+- Sizes: ${c.sizes}
+- Gifts: ${c.gifts}
+- Gift hampers: ${c.hampers}
+- Bulk orders for companies: ${c.bulk} Bulk orders have no fixed price: never quote a bulk price, discount or minimum quantity. Enquiries go to WhatsApp or the Bulk orders page (/bulk-orders).
 - Wear and longevity: ${c.longevity}
 - Store: ${business.address}. Open ${business.hours}. Phone and WhatsApp ${business.phone}. Email ${business.email}.
 

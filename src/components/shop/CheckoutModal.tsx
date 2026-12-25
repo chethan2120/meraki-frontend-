@@ -11,6 +11,7 @@ import { lookFor } from "@/lib/data/style";
 import type { Coupon, Profile } from "@/lib/types";
 import { CloseIcon, CheckIcon, ShieldIcon, CashIcon } from "../ui/Icons";
 import { SmartImage } from "../ui/SmartImage";
+import { packText } from "./PackPicker";
 import { PreviewNote } from "../ui/PreviewNote";
 import { waLink } from "@/lib/data/site";
 import { useLenis } from "../motion/SmoothScroll";
@@ -59,7 +60,7 @@ export function CheckoutModal() {
                   <Link href="/account/login" onClick={closeCheckout} className="btn btn-primary mt-8">Sign in or create account</Link>
                 </div>
               ) : (
-                <CheckoutBody key={checkout.product.id + checkout.optionIndex} shippingFree={shippingCopy(shipping).free} onProfile={updateProfile} />
+                <CheckoutBody key={checkout.product.id + checkout.optionIndex + (checkout.pack ? packText(checkout.pack) : "")} shippingFree={shippingCopy(shipping).free} onProfile={updateProfile} />
               )}
             </div>
           </motion.div>
@@ -75,6 +76,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
   const opt = p.size_options[checkout!.optionIndex];
   const price = opt?.price_aed ?? p.price_aed;
   const sizeText = opt ? optionLabel(opt, p.size_unit) : sizeLabel(p);
+  const pack = checkout!.pack?.length ? checkout!.pack : null; // a minis pack: the perfumes chosen for it
   const profile = account!.profile;
   const copy = shippingCopy(shipping);
 
@@ -110,7 +112,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
     try {
       // TODO(razorpay): open Razorpay with the server order id; on modal.ondismiss call setPhase("closed").
       const order = await createOrder(account!.email, {
-        product_id: p.id, product_name: displayName(p), product_image: p.image_url, size_label: sizeText,
+        product_id: p.id, product_name: displayName(p), product_image: p.image_url, size_label: sizeText, pack_scents: pack,
         price, discount, shipping: fee, total, payment_method: method,
       });
       // The server prices the order; if that differs from what was shown, say so.
@@ -173,6 +175,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
         <div className="min-w-0 flex-1">
           <p className="name-caps truncate text-[0.92rem]">{displayName(p)}</p>
           {sizeText && <p className="mt-1 text-sm text-muted">Size: {sizeText}</p>}
+          {pack && <p className="mt-1 text-sm leading-snug text-muted">Perfumes: <span className="text-ink-soft">{packText(pack)}</span></p>}
           <p className="text-sm text-muted">Quantity 1</p>
         </div>
         <p className="font-display text-[1.25rem] tabular-nums text-ink">{formatPrice(price)}</p>

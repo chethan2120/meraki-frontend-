@@ -53,7 +53,7 @@ export interface Ctx {
 
 export const MENU: { label: string; step: Step }[] = [
   { label: "Suggest a perfume", step: "quiz" },
-  { label: "Gifts and hampers", step: "gifts" },
+  { label: "Gifts and bulk orders", step: "gifts" },
   { label: "Delivery and COD", step: "delivery" },
   { label: "Returns", step: "returns" },
   { label: "Track my order", step: "track" },
@@ -99,8 +99,8 @@ export function stepTurn(s: Step, ctx: Ctx): Turn {
     case "gifts":
       return {
         parts: [
-          { text: c.gifts, actions: [{ label: "Gift hampers", href: "/shop#hampers" }, { label: "Perfume minis", href: "/shop?type=minis" }] },
-          { text: c.giftsCustom, actions: [{ label: "Plan custom gifting", href: waLink(waText.hamper), external: true }] },
+          { text: c.gifts, actions: [{ label: "Perfume minis", href: "/shop?type=minis" }, { label: "Shop perfume", href: "/shop?type=perfume" }] },
+          { text: c.bulk, actions: [{ label: "Bulk orders", href: "/bulk-orders" }, { label: "Enquire on WhatsApp", href: waLink(waText.bulk), external: true }] },
         ],
         chips: back(
           { label: "Perfume gift for her", action: { kind: "gift", who: "her" } },
@@ -135,7 +135,7 @@ export function giftTurn(who: "her" | "him", ctx: Ctx): Turn {
   return {
     parts: [
       ...(picks.length ? [{ text: c.giftPicks(who), products: slugs(picks) }] : []),
-      { text: c.giftHamper, actions: [{ label: "Plan a hamper on WhatsApp", href: waLink(waText.hamper), external: true }] },
+      { text: c.giftMinis, actions: [{ label: "Perfume minis", href: "/shop?type=minis" }] },
     ],
     chips: back({ label: `Perfume gift for ${other}`, action: { kind: "gift", who: other } }),
   };
@@ -160,7 +160,10 @@ const RX = {
   track: /\btrack|order status|status of my order|where('?s| is) my (last |recent )?(order|parcel|package)|\bmy (last |recent )?(order|parcel|package)\b|\border (no|number|id)\b|shipped yet|not (yet )?(received|delivered)/,
   returns: /\b(return|returns|refund|refunds|exchange|damaged|broken|wrong (item|product))\b/,
   delivery: /\b(deliver\w*|shipping|ship|shipped|courier|dispatch\w*|pin ?code)\b/,
-  gifts: /\b(gift\w*|hampers?|wedding|diwali|rakhi|corporate|present|birthday|anniversary)\b/,
+  hampers: /\bhampers?\b/,
+  bulk: /\b(bulk|corporate|wholesale|in quantity|large order|companies|company order|employees?|team gifts?|client gifts?)\b/,
+  gifts: /\b(gift\w*|wedding|diwali|rakhi|present|birthday|anniversary)\b/,
+  sizes: /\b(sizes?|100 ?ml|50 ?ml|10 ?ml|how (big|many ml))\b/,
   her: /\b(her|she|wife|girlfriend|mother|mom|mum|sister|daughter|women|woman|ladies|lady|female)\b/,
   him: /\b(him|he|husband|boyfriend|father|dad|brother|son|men|man|gents|male)\b/,
   buy: /\bhow (do|can|to) (i |we )?(buy|order|purchase|check ?out)\b|\bplace an order\b|\b(add to )?(cart|bag)\b|\bcheck ?out\b/,
@@ -206,12 +209,17 @@ export function typedTurn(raw: string, ctx: Ctx): Turn | null {
   if (RX.track.test(t)) return stepTurn("track", ctx);
   if (RX.returns.test(t)) return stepTurn("returns", ctx);
   if (RX.delivery.test(t)) return stepTurn("delivery", ctx);
+  if (RX.hampers.test(t))
+    return say({ text: c.hampers, actions: [{ label: "Perfume minis", href: "/shop?type=minis" }, { label: "Bulk orders", href: "/bulk-orders" }] });
+  if (RX.bulk.test(t))
+    return say({ text: c.bulk, actions: [{ label: "Bulk orders", href: "/bulk-orders" }, { label: "Enquire on WhatsApp", href: waLink(waText.bulk), external: true }] });
   if (RX.gifts.test(t)) {
     const her = RX.her.test(t), him = RX.him.test(t);
     if (her !== him) return giftTurn(her ? "her" : "him", ctx);
     return stepTurn("gifts", ctx);
   }
-  if (RX.buy.test(t)) return say({ text: `Open the product, choose a size and press Buy now.${c.cod ? ` ${c.cod}` : ""}` });
+  if (RX.buy.test(t)) return say({ text: `Open the product, choose a size (for a minis pack, choose its perfumes) and press Buy now.${c.cod ? ` ${c.cod}` : ""}` });
+  if (RX.sizes.test(t)) return say({ text: c.sizes, actions: [{ label: "Perfumes", href: "/shop?type=perfume" }, { label: "Minis", href: "/shop?type=minis" }] });
   if (RX.hours.test(t))
     return say({ text: c.hours, actions: [{ label: "Store details", href: "/locations" }] });
   if (RX.store.test(t))

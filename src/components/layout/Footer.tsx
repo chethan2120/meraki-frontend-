@@ -15,7 +15,7 @@ const cols = [
       { label: "Minis", href: "/shop?type=minis" },
       { label: "Soap", href: "/shop?type=soaps" },
       { label: "Candles", href: "/shop?type=candles" },
-      { label: "Gift hampers", href: "/shop#hampers" },
+      { label: "Bulk orders", href: "/bulk-orders" },
     ].filter((l) => linksToLiveType(l.href)), // soaps and candles are off the website for now
   },
   {
@@ -74,7 +74,7 @@ export function Footer() {
       <div className="container-lux pt-24 md:pt-28">
         <Reveal className="mx-auto max-w-md text-center">
           <p className="font-display text-[1.35rem] leading-snug text-ink md:text-[1.5rem]">
-            Eau de parfum, minis and gift hampers from our store in Nagpur, delivered across India.
+            Eau de parfum and minis from our store in Nagpur, delivered across India.
           </p>
           <div className="mt-7 flex justify-center gap-2">
             {socials.map((s) => (
@@ -139,7 +139,12 @@ export function Footer() {
               </span>
             ))}
           </p>
-          <p>{business.credit}</p>
+          <p>
+            {business.credit.text}{" "}
+            <a href={business.credit.href} target="_blank" rel="noopener" className="ulink font-semibold text-ink-soft hover:text-ink">
+              {business.credit.name}
+            </a>
+          </p>
         </div>
       </div>
     </footer>

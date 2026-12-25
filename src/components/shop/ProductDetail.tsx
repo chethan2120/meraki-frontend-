@@ -6,11 +6,12 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import type { Product } from "@/lib/types";
 import { shippingCopy, useStore } from "@/lib/store";
-import { displayName, formatPrice, hasSizes, optionLabel, parseShort, productType, sizeLabel } from "@/lib/catalog";
+import { byType, displayName, formatPrice, hasSizes, optionLabel, packSize, parseShort, productType, sizeLabel } from "@/lib/catalog";
 import { lookFor } from "@/lib/data/style";
 import { posterFor, reels } from "@/lib/data/site";
 import { ProductGallery } from "./ProductGallery";
 import { WishHeart } from "./WishHeart";
+import { PackPicker, packCount, packLines, startingPack, type PackChoice } from "./PackPicker";
 import { Breadcrumb } from "../ui/Breadcrumb";
 import { Eyebrow } from "../ui/SectionHeading";
 import { SmartImage, imageExists } from "../ui/SmartImage";
@@ -29,9 +30,11 @@ const curtain = [0.76, 0, 0.24, 1] as const;
  * The product page above "More in this family": the photographs and the buying panel on the
  * bottle's own tint (whichever column is shorter stays in view), the brand's wide picture where
  * there is one, then the long description beside the campaign picture or film, and At a glance.
+ * A perfume opens on its 100 ml size (the option at its listed price), with 50 ml beside it; a
+ * minis pack asks which perfumes go in it, and Buy now waits until the pack is full.
  */
 export function ProductDetail({ product: p }: { product: Product }) {
-  const { openCheckout, addWish, shipping } = useStore();
+  const { openCheckout, addWish, shipping, products } = useStore();
   const copy = shippingCopy(shipping);
   const type = productType(p);
   const sized = hasSizes(p);
@@ -45,6 +48,14 @@ export function ProductDetail({ product: p }: { product: Product }) {
   const name = displayName(p);
   const images = p.image_urls.length ? p.image_urls : [p.image_url];
   const look = lookFor(p.slug);
+
+  // Minis packs: the perfumes that go in, chosen here (the pack of 12 starts with one of each).
+  const packOf = packSize(p);
+  const perfumes = useMemo(() => byType(products, "perfume"), [products]);
+  const [pack, setPack] = useState<PackChoice>(() => (packOf ? startingPack(packOf, perfumes) : {}));
+  const [packError, setPackError] = useState<string | null>(null);
+  const packLeft = packOf ? packOf - packCount(pack) : 0;
+  const choosePack = (c: PackChoice) => { setPack(c); setPackError(null); };
 
   const notes = useMemo(() => {
     if (type === "soaps") return p.notes_top.length ? { title: "Key ingredients", rows: [{ k: null as string | null, v: p.notes_top }] } : null;
@@ -96,13 +107,20 @@ export function ProductDetail({ product: p }: { product: Product }) {
   }, []);
 
   const crumbs = [{ label: "Home", href: "/" }, { label: "Shop", href: "/shop" }, { label: name }];
-  const buy = () => openCheckout(p, sized ? sel : 0);
+  const buy = () => {
+    if (packOf && packLeft > 0) {
+      setPackError(`Choose ${packLeft} more ${packLeft === 1 ? "perfume" : "perfumes"} for your pack.`);
+      document.getElementById(`pack-${p.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    openCheckout(p, sized ? sel : 0, packOf ? packLines(pack, perfumes) : undefined);
+  };
   const size = sized ? optionLabel(p.size_options[sel], p.size_unit) : sizeLabel(p);
 
   const glance = [
     ["Category", p.category],
     ["Family", p.family],
-    ["List price", sized ? `From ${formatPrice(Math.min(...p.size_options.map((o) => o.price_aed)))}` : formatPrice(p.price_aed)],
+    ["List price", sized ? [...p.size_options].sort((a, b) => (b.ml ?? 0) - (a.ml ?? 0)).map((o) => `${optionLabel(o, p.size_unit)} ${formatPrice(o.price_aed)}`).join(" · ") : formatPrice(p.price_aed)],
     ["Opening line", (p.description.match(/^.*?[.!?](\s|$)/)?.[0] ?? p.description).trim()],
   ].filter(([, v]) => v) as [string, string][];
 
@@ -181,8 +199,8 @@ export function ProductDetail({ product: p }: { product: Product }) {
 
               {sized && (
                 <Reveal delay={0.32} className="mt-8">
-                  <p className="field-label mb-3">Select size</p>
-                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Select size">
+                  <p className="field-label mb-3" id={`size-${p.id}-label`}>Select size</p>
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby={`size-${p.id}-label`}>
                     {p.size_options.map((o, n) => (
                       <button
                         key={n}
@@ -191,15 +209,22 @@ export function ProductDetail({ product: p }: { product: Product }) {
                         aria-checked={n === sel}
                         onClick={() => setSel(n)}
                         className={clsx(
-                          "relative min-w-[4.6rem] border px-4 py-3 text-[0.78rem] font-semibold tracking-[0.06em] transition-colors duration-500",
+                          "relative min-w-[6.5rem] border px-4 py-2.5 text-left transition-colors duration-500",
                           n === sel ? "border-ink text-paper" : "border-ink/20 bg-paper/50 text-ink hover:border-ink",
                         )}
                       >
                         {n === sel && <motion.span layoutId={`size-${p.id}`} className="absolute inset-0 bg-ink" transition={{ duration: 0.55, ease }} />}
-                        <span className="relative">{optionLabel(o, p.size_unit)}</span>
+                        <span className="relative block text-[0.8rem] font-semibold tracking-[0.06em]">{optionLabel(o, p.size_unit)}</span>
+                        <span className={clsx("relative mt-0.5 block text-[0.74rem] tabular-nums transition-colors duration-500", n === sel ? "text-paper/75" : "text-muted")}>{formatPrice(o.price_aed)}</span>
                       </button>
                     ))}
                   </div>
+                </Reveal>
+              )}
+
+              {packOf && (
+                <Reveal delay={0.32} className="mt-8">
+                  <PackPicker id={`pack-${p.id}`} size={packOf} perfumes={perfumes} choice={pack} onChange={choosePack} error={packError} />
                 </Reveal>
               )}
 
@@ -290,8 +315,8 @@ export function ProductDetail({ product: p }: { product: Product }) {
                   <li className="flex gap-4 border-b border-ink/15 py-4">
                     <GiftIcon size={19} className="mt-0.5 shrink-0 text-gold-deep" />
                     <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                      Gift hampers are made to order.
-                      <Link href="/shop#hampers" className="link-lux !pb-0.5 !text-[0.6rem]">See hampers</Link>
+                      Ordering for your company? We take bulk orders.
+                      <Link href="/bulk-orders" className="link-lux !pb-0.5 !text-[0.6rem]">Bulk orders</Link>
                     </span>
                   </li>
                 </ul>

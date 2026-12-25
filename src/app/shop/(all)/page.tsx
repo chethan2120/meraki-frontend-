@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { parseShopQuery } from "@/lib/catalog";
 import { ShopView } from "@/components/shop/ShopView";
-import { ShopHampers } from "@/components/shop/ShopHampers";
-import { ProductCardSkeleton } from "@/components/shop/ProductCard";
+import { ShopFallback } from "@/components/shop/ShopFallback";
+import { Reveal } from "@/components/motion/Reveal";
+import { ArrowRight } from "@/components/ui/Icons";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -29,28 +31,22 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   };
 }
 
-/** Shown while the shop reads its filters: the masthead's outline, then the first cards. */
-function ShopFallback() {
-  return (
-    <div className="container-lux pt-8 md:pt-12">
-      <div className="skeleton h-2.5 w-36" />
-      <div className="skeleton mt-10 h-[clamp(2.5rem,5.6vw,5.6rem)] w-2/3 max-w-xl md:mt-14" />
-      <div className="mt-10 border-b border-line md:mt-14" />
-      <p className="pt-8 text-[0.64rem] font-semibold uppercase tracking-[0.26em] text-muted lg:pt-10">Loading products…</p>
-      <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-14 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-7 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)}
-      </div>
-    </div>
-  );
-}
-
 export default function ShopPage() {
   return (
     <>
       <Suspense fallback={<ShopFallback />}>
         <ShopView />
       </Suspense>
-      <ShopHampers />
+      {/* at the foot of the shop: bulk orders for companies */}
+      <section className="mt-24 border-t border-line bg-champagne md:mt-32">
+        <Reveal className="container-lux flex flex-col items-start justify-between gap-7 py-14 md:flex-row md:items-center md:gap-12 md:py-16">
+          <div className="max-w-2xl">
+            <p className="eyebrow">For companies</p>
+            <p className="display t-3 mt-4 text-balance">Perfume and minis in quantity, for gifts to clients and teams, events and Diwali.</p>
+          </div>
+          <Link href="/bulk-orders" className="btn btn-outline shrink-0">Bulk orders <ArrowRight size={14} /></Link>
+        </Reveal>
+      </section>
     </>
   );
 }

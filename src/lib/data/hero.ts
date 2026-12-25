@@ -1,6 +1,6 @@
 /**
- * The homepage campaign: five scenes, each a product photograph set in a ground of its own colours,
- * with live words beside it. Names, notes, sizes and prices come from the catalogue, so a price
+ * The homepage campaign: five perfumes, Scarlet first, each a product photograph set in a ground of its
+ * own colours, with live words beside it. Names, notes, sizes and prices come from the catalogue, so a price
  * changed in the admin changes here too; the descriptions are the client's own banner copy.
  *
  * TODO(supabase): the live homepage_hero_slides table holds pictures with the words printed in them.
@@ -10,7 +10,6 @@
  */
 import type { Product } from "@/lib/types";
 import { priceLabel, sizeLabel } from "@/lib/catalog";
-import { waLink } from "@/lib/data/site";
 
 export interface ScenePhoto {
   src: string;
@@ -28,7 +27,7 @@ export interface HeroScene {
   title: string;
   tagline: string;
   text: string;
-  /** Small facts under the text: the notes of a perfume, or the occasions for gifts. */
+  /** Small facts under the text: the notes of a perfume, then its size and price. */
   facts: { label: string; value: string }[];
   /** Size and price, beside the main button. */
   meta: string | null;
@@ -40,7 +39,7 @@ export interface HeroScene {
    * How the photograph sits:
    *  - cover:  it fills the scene, `focus` keeps the bottle in view (a scene photographed wide);
    *  - float:  the whole photograph, its edges melting into the ground (a studio shot);
-   *  - prints: photographs laid on the ground like prints (the gift scene).
+   *  - prints: photographs laid on the ground like prints (for a scene of several photographs; none uses it now).
    */
   layout: "cover" | "float" | "prints";
   focus?: { desktop: string; mobile: string };
@@ -56,8 +55,6 @@ export interface HeroScene {
   colors: { ground: string; solid: string; ink: string; soft: string; accent: string; scrim?: string };
 }
 
-const GIFT_TEXT = "Hello Meraki Blends, I would like to order a gift hamper.";
-
 interface PerfumeSeed {
   slug: string;
   id: string;
@@ -67,6 +64,8 @@ interface PerfumeSeed {
   text: string;
   alt: HeroScene["alt"];
   layout: HeroScene["layout"];
+  /** Default "light" (light words on a dark ground). */
+  tone?: HeroScene["tone"];
   focus?: HeroScene["focus"];
   photo: ScenePhoto;
   phonePhoto?: ScenePhoto;
@@ -74,6 +73,25 @@ interface PerfumeSeed {
 }
 
 const perfumeSeeds: PerfumeSeed[] = [
+  {
+    id: "scarlet",
+    slug: "seductive",
+    title: "Scarlet",
+    tagline: "Seductive",
+    // The banner gives only the notes, so this line is the catalogue's vibe and best-for, as written there.
+    text: "Alluring, intimate and sophisticated: a floral amber for evenings and date nights.",
+    alt: { label: "Perfume for her", href: "/shop?collection=women" },
+    layout: "float",
+    photo: { src: "/images/products/seductive-0.webp", w: 1080, h: 1080, alt: "Scarlet eau de parfum among rose petals and warm light" },
+    colors: {
+      ground:
+        "radial-gradient(58% 80% at 67% 64%, rgb(128 44 42 / 0.9) 0%, rgb(128 44 42 / 0) 72%), linear-gradient(180deg, #3d0d14 0%, #4b1119 46%, #561820 100%)",
+      solid: "#4b1119",
+      ink: "#fbf1ec",
+      soft: "rgb(251 241 236 / 0.78)",
+      accent: "#efc6b8",
+    },
+  },
   {
     id: "osm",
     slug: "luxury-in-every-drop",
@@ -115,25 +133,6 @@ const perfumeSeeds: PerfumeSeed[] = [
     },
   },
   {
-    id: "scarlet",
-    slug: "seductive",
-    title: "Scarlet",
-    tagline: "Seductive",
-    // The banner gives only the notes, so this line is the catalogue's vibe and best-for, as written there.
-    text: "Alluring, intimate and sophisticated: a floral amber for evenings and date nights.",
-    alt: { label: "Perfume for her", href: "/shop?collection=women" },
-    layout: "float",
-    photo: { src: "/images/products/seductive-0.webp", w: 1080, h: 1080, alt: "Scarlet eau de parfum among rose petals and warm light" },
-    colors: {
-      ground:
-        "radial-gradient(58% 80% at 67% 64%, rgb(128 44 42 / 0.9) 0%, rgb(128 44 42 / 0) 72%), linear-gradient(180deg, #3d0d14 0%, #4b1119 46%, #561820 100%)",
-      solid: "#4b1119",
-      ink: "#fbf1ec",
-      soft: "rgb(251 241 236 / 0.78)",
-      accent: "#efc6b8",
-    },
-  },
-  {
     id: "rydr",
     slug: "built-for-the-journey",
     title: "RYDR",
@@ -149,6 +148,27 @@ const perfumeSeeds: PerfumeSeed[] = [
       ink: "#f2eee3",
       soft: "rgb(242 238 227 / 0.76)",
       accent: "#c9a172",
+    },
+  },
+  {
+    id: "bliss",
+    slug: "sweet-comfort",
+    title: "Bliss",
+    tagline: "Sweet comfort",
+    // No banner was made for Bliss, so this line is the catalogue's vibe and best-for, as written there.
+    text: "Sweet, playful and cozy: a rich gourmand of whipped vanilla, jasmine and caramel for everyday wear.",
+    alt: { label: "Perfume for her", href: "/shop?collection=women" },
+    layout: "float",
+    tone: "dark",
+    photo: { src: "/images/products/sweet-comfort-0.webp", w: 1080, h: 1080, alt: "Bliss eau de parfum before a swirl of cream, with vanilla pods and curls of caramel" },
+    colors: {
+      // sampled from the photograph's edges: pale cream at the top left, caramel at the right
+      ground:
+        "radial-gradient(60% 86% at 67% 56%, #e6c99b 0%, rgb(230 201 155 / 0) 72%), linear-gradient(0deg, rgb(172 141 104 / 0.32) 0%, rgb(172 141 104 / 0) 16%), linear-gradient(90deg, #f5eadb 0%, #f0dfc4 40%, #e8cc9e 100%)",
+      solid: "#efdcbf",
+      ink: "#2a1b14",
+      soft: "rgb(42 27 20 / 0.78)",
+      accent: "#7a4a22",
     },
   },
 ];
@@ -177,7 +197,7 @@ export function heroScenes(products: Product[]): HeroScene[] {
       meta: [size, priceLabel(p)].filter(Boolean).join(" · ") || null,
       cta: { label: `Explore ${s.title.replace("\n", " ")}`, href: `/product/${p.slug}` },
       alt: s.alt,
-      tone: "light",
+      tone: s.tone ?? "light",
       layout: s.layout,
       focus: s.focus,
       photo: s.photo,
@@ -185,37 +205,6 @@ export function heroScenes(products: Product[]): HeroScene[] {
       colors: s.colors,
     });
   }
-
-  scenes.push({
-    id: "gift-hampers",
-    name: "Gift hampers",
-    kicker: "Gifting · Made to order",
-    title: "Gift\nhampers",
-    tagline: "Crafted by soul, wrapped with love",
-    text: "Perfume, handmade soap and candles, packed in a box. Tell us the occasion and your budget on WhatsApp, and we will suggest what goes inside.",
-    facts: [{ label: "For", value: "Birthdays · Weddings · Diwali · Corporate gifts" }],
-    meta: null,
-    cta: { label: "Shop gift hampers", href: "/shop#hampers" },
-    alt: { label: "Plan a hamper on WhatsApp", href: waLink(GIFT_TEXT), external: true },
-    tone: "dark",
-    layout: "prints",
-    photo: { src: "/images/hampers/wooden-tray.webp", w: 1075, h: 1463, alt: "A wooden gift tray with candles and a red rose, tied with ribbon" },
-    second: {
-      src: "/images/hampers/navy-box-rose-candle.webp",
-      w: 1080,
-      h: 1350,
-      alt: "A gift box with Scarlet and Midnight Saffron, soap and candles",
-      crop: { ratio: 1080 / 900, focus: "50% 100%" },
-    },
-    colors: {
-      ground:
-        "radial-gradient(70% 90% at 72% 46%, #f6ecdf 0%, rgb(246 236 223 / 0) 72%), linear-gradient(90deg, #efe2d1 0%, #eadac7 100%)",
-      solid: "#ecdecc",
-      ink: "#2a1b14",
-      soft: "rgb(42 27 20 / 0.76)",
-      accent: "#6c2130",
-    },
-  });
 
   return scenes;
 }

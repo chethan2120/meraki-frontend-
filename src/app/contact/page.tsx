@@ -28,7 +28,7 @@ export default function ContactPage() {
         page="contact"
         look="plate"
         title="Contact *us*"
-        intro="Questions about a perfume, an order, a gift hamper or a bulk order. Message us on WhatsApp, call, or write to us below."
+        intro="Questions about a perfume, an order, or a bulk order for your company. Message us on WhatsApp, call, or write to us below."
       />
 
       {/* The three ways to reach the shop, set as one editorial row */}

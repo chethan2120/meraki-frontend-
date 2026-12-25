@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { getProducts } from "@/lib/api";
 import { FAMILY_OPTIONS, byType, familySlug, linksToLiveType, perfumesFor, sortProducts } from "@/lib/catalog";
 import { lookFor } from "@/lib/data/style";
+import { bulk } from "@/lib/data/site";
 import { PageHero } from "@/components/ui/PageHero";
 import { Eyebrow, SectionHeading } from "@/components/ui/SectionHeading";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -16,7 +17,7 @@ import { LegacyHashRedirect, QuizButton } from "@/components/shop/CollectionsCli
 export const metadata: Metadata = {
   title: { absolute: "Perfume Collections — Women's, Men's & Unisex Fragrances" },
   description:
-    "Browse Meraki Blends' collections — perfume for women and men, perfume minis and gift hampers. Oud, floral, fresh and gourmand scents made in India.",
+    "Browse Meraki Blends' collections — perfume for women and men in 100 ml and 50 ml, and perfume minis in packs. Oud, floral, fresh and gourmand scents made in India.",
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -31,7 +32,7 @@ const LAYOUT5 = [
   { col: "lg:col-span-4 lg:mt-24", ratio: "aspect-[3/4]" },
   { col: "lg:col-span-4 lg:mt-12", ratio: "aspect-[3/4]" },
 ];
-/** …or three (him, her, minis) in one staggered row of equal columns, before the hampers spread. */
+/** …or three (him, her, minis) in one staggered row of equal columns, before the bulk orders spread. */
 const LAYOUT3 = [
   { col: "lg:col-span-4", ratio: "aspect-[4/5]" },
   { col: "lg:col-span-4 lg:mt-28", ratio: "aspect-[4/5]" },
@@ -49,7 +50,7 @@ export default async function CollectionsPage() {
     { label: "Candles", href: "/shop?type=candles", img: "/images/products/flower-bouquet-candle-2.webp", meta: count(byType(all, "candles").length) },
   ].filter((c) => linksToLiveType(c.href)); // soaps and candles are off the website for now
   const LAYOUT = cards.length === 3 ? LAYOUT3 : LAYOUT5;
-  const hampers: Card = { label: "Gift hampers", href: "/shop#hampers", img: "/images/hampers/navy-box-rose-candle.webp", meta: "Made to order" };
+  const company: Card = { label: "Bulk orders", href: "/bulk-orders", img: bulk.image, meta: "For companies" };
   const perfumes = sortProducts(byType(all, "perfume"), "newest");
   const families = FAMILY_OPTIONS.map((f) => ({ ...f, members: perfumes.filter((p) => familySlug(p) === f.value) })).filter((f) => f.members.length);
 
@@ -61,7 +62,7 @@ export default async function CollectionsPage() {
         look="plate"
         eyebrow="Collections"
         title="Shop by *collection*"
-        intro="Perfume for him and for her, minis and gift hampers. Pick a collection, then narrow it down in the shop."
+        intro="Perfume for him and for her, and minis in packs you fill. Pick a collection, then narrow it down in the shop."
       />
 
       {/* All collections */}
@@ -76,13 +77,13 @@ export default async function CollectionsPage() {
             <CollectionCard key={c.label} card={c} n={i} className={LAYOUT[i].col} ratio={LAYOUT[i].ratio} />
           ))}
 
-          {/* Gift hampers: a card on phones, a spread across the page on wide screens */}
+          {/* Bulk orders for companies: a card on phones, a spread across the page on wide screens */}
           <div className="col-span-1 lg:col-span-12 lg:mt-16">
-            <Link href={hampers.href} className="group block lg:grid lg:grid-cols-12 lg:items-end lg:gap-8">
+            <Link href={company.href} className="group block lg:grid lg:grid-cols-12 lg:items-end lg:gap-8">
               <ImageReveal className="relative aspect-[3/4] overflow-hidden bg-champagne lg:col-span-5 lg:aspect-[4/5]">
                 <SmartImage
-                  src={hampers.img}
-                  alt={hampers.label}
+                  src={company.img}
+                  alt={bulk.imageAlt}
                   sizes="(max-width: 1024px) 50vw, 40vw"
                   className="h-full w-full"
                   imgClassName="transition-transform duration-[1800ms] ease-[var(--ease-lux)] group-hover:scale-[1.05]"
@@ -91,10 +92,11 @@ export default async function CollectionsPage() {
               <div className="relative mt-5 flex items-start justify-between gap-4 pb-4 lg:col-span-6 lg:col-start-7 lg:mt-0 lg:flex-col-reverse lg:justify-end lg:gap-8 lg:pb-12">
                 <div className="min-w-0">
                   <p className="display text-[clamp(1.35rem,2.5vw,2.5rem)] leading-[1.05] transition-colors duration-500 group-hover:text-gold-deep lg:text-[clamp(3rem,5.6vw,5.6rem)] lg:leading-[0.98]">
-                    Gift <em>hampers</em>
+                    Bulk <em>orders</em>
                   </p>
-                  <p className="mt-2.5 text-[0.6rem] font-semibold uppercase tracking-[0.26em] text-muted lg:mt-6">{hampers.meta}</p>
-                  <span className="link-lux mt-10 hidden lg:inline-flex">See hampers <ArrowRight size={14} /></span>
+                  <p className="mt-2.5 text-[0.6rem] font-semibold uppercase tracking-[0.26em] text-muted lg:mt-6">{company.meta}</p>
+                  <p className="mt-6 hidden max-w-md text-ink-soft lg:block">Perfume and minis in quantity, for gifts to clients and teams, events and festive gifting.</p>
+                  <span className="link-lux mt-10 hidden lg:inline-flex">About bulk orders <ArrowRight size={14} /></span>
                 </div>
                 <span className="numeral shrink-0 text-[1rem] leading-none lg:text-[1.4rem]">{pad(cards.length + 1)}</span>
                 <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-line" />

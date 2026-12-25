@@ -26,10 +26,16 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/minis", destination: "/shop?type=minis", permanent: true },
-      { source: "/hampers", destination: "/shop#hampers", permanent: true },
-      { source: "/gift-hampers", destination: "/shop#hampers", permanent: true },
+      // gift hampers are off the website (December 2026): old links open the shop
+      { source: "/hampers", destination: "/shop", permanent: false },
+      { source: "/gift-hampers", destination: "/shop", permanent: false },
+      { source: "/corporate-gifting", destination: "/bulk-orders", permanent: false },
+      // the single mini is off the website: minis are sold in packs
+      { source: "/product/meraki-perfume-mini", destination: "/shop?type=minis", permanent: false },
       { source: "/heritage", destination: "/", permanent: true },
       { source: "/shop/category/minis", destination: "/shop?type=minis", permanent: true },
+      // soap and candle categories: their shop filter, which opens the whole shop while they are off the website
+      { source: "/shop/category/:type(soaps|candles)", destination: "/shop?type=:type", permanent: false },
       {
         source: "/collections",
         has: [{ type: "query", key: "collection", value: "(?<c>men|women)" }],

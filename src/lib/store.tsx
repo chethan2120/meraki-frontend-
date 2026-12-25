@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { localStore, saveProfile, type Account } from "./api";
-import type { Product, Profile, ShippingSettings } from "./types";
+import type { PackScent, Product, Profile, ShippingSettings } from "./types";
 
 export interface Toast {
   id: number;
@@ -40,8 +40,9 @@ interface StoreValue {
   chatIntent: ChatIntent;
   openChat: (intent?: ChatIntent) => void;
   closeChat: () => void;
-  checkout: { product: Product; optionIndex: number } | null;
-  openCheckout: (product: Product, optionIndex: number) => void;
+  /** What Buy now opened: the product, its size, and for a minis pack the perfumes chosen for it. */
+  checkout: { product: Product; optionIndex: number; pack?: PackScent[] } | null;
+  openCheckout: (product: Product, optionIndex: number, pack?: PackScent[]) => void;
   closeCheckout: () => void;
 }
 
@@ -141,7 +142,7 @@ export function StoreProvider({ products, shipping, children }: { products: Prod
     openChat: (intent = "menu") => { setChatIntent(intent); setChatOpen(true); setMenuOpen(false); },
     closeChat: () => setChatOpen(false),
     checkout,
-    openCheckout: (product, optionIndex) => setCheckout({ product, optionIndex }),
+    openCheckout: (product, optionIndex, pack) => setCheckout({ product, optionIndex, pack }),
     closeCheckout: () => setCheckout(null),
   };
 

@@ -16,8 +16,9 @@ export interface Reel { id: string; label: string; meta: string; href: string; p
 /**
  * Three short films from the brand's reels, hung as tall frames over a band of soft label stripes.
  * The middle one hangs lower; on wide screens each drifts a few pixels with the scroll, no more.
+ * Shown on Why Meraki (they left the home page in December 2026).
  */
-export function Reels({ reels }: { reels: Reel[] }) {
+export function Reels({ reels, index }: { reels: Reel[]; index?: string }) {
   const ref = useRef<HTMLElement>(null);
   const wide = useWide();
   const reduce = useReduce();
@@ -39,7 +40,7 @@ export function Reels({ reels }: { reels: Reel[] }) {
 
       <div className="container-lux relative">
         <SectionHeading
-          index="03"
+          index={index}
           eyebrow="Up close"
           title="See the bottles *up close*"
           intro="Every bottle has the striped label, the ribbed gold cap and its own colour of bow."

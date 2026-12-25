@@ -36,7 +36,7 @@ export function MinisSection({ minis }: { minis: Product[] }) {
             eyebrow="Perfume minis"
             title="*Minis*"
             size="t-1"
-            intro="10 ml bottles of our eau de parfum, on their own or in packs of 4, 6 or 12. A small way to try a scent before the 50 ml bottle."
+            intro="10 ml bottles of our eau de parfum, in packs of 4, 6 or 12. You choose the perfumes that go in each pack: a small way to try a scent before a full bottle."
           />
           <ul className="mt-8 border-t border-line short:mt-6">
             {minis.map((p, i) => (

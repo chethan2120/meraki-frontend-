@@ -8,13 +8,15 @@ npm run dev        # http://localhost:3000
 npm run build && npm start
 ```
 
+`npm run dev` uses Turbopack. The development server compiles each page the first time it is opened (well under a second with Turbopack, several seconds with the older webpack compiler), so it is slower than the real site. To judge speed, use `npm run build && npm start` or the Vercel address. Run one development server at a time: two in the same folder share the `.next` folder and slow each other down.
+
 ## Where things are
 
 | Path | What it holds |
 |---|---|
-| `src/lib/data/products.ts` | Sample catalogue: the 55 live products from the brief. Field names match the Supabase `products` table. |
-| `src/lib/data/site.ts` | Business facts, shipping settings, coupons, the admin's hero slides (not shown at present, see below), category tiles, homepage media |
-| `src/lib/data/hero.ts` | The home page's five campaign scenes (OSM, Midnight Saffron, Scarlet, RYDR, gift hampers). Their words, notes and prices come from the catalogue; their colours and photo crops are set here. Its `TODO(supabase)` note lists the admin fields needed to edit them from Supabase instead of the pictures with printed words in `homepage_hero_slides`. |
+| `src/lib/data/products.ts` | Sample catalogue: 54 products from the brief. The site shows 15 of them (12 perfumes and 3 minis packs); the 39 soaps and candles are off the website (see below). Field names match the Supabase `products` table. |
+| `src/lib/data/site.ts` | Business facts, shipping settings, coupons, the admin's hero slides (not shown at present, see below), category tiles, homepage media, the bulk-order wording (`bulk`) and the hours a perfume lasts (`lasting`) |
+| `src/lib/data/hero.ts` | The home page's five campaign scenes (Scarlet, OSM, Midnight Saffron, RYDR, Bliss). Their words, notes and prices come from the catalogue; their colours and photo crops are set here. Its `TODO(supabase)` note lists the admin fields needed to edit them from Supabase instead of the pictures with printed words in `homepage_hero_slides`. |
 | `src/lib/assistant/` | The chat assistant: its fixed wording (`facts.ts`, from the brief), catalogue lookups, the scripted replies and the optional AI prompt |
 | `src/app/api/assistant/route.ts` | The optional AI answers for the chat (off unless configured, see below) |
 | `src/lib/api.ts` | The single data doorway. Each function is a stub marked `TODO(supabase)` |
@@ -37,9 +39,23 @@ These are simulated in the browser until then:
 
 **This is the one thing that blocks a real launch.** While `BACKEND_LIVE` in `src/lib/api.ts` is `false`, checkout, the contact form and the sign-in pages each show a "Preview" note saying nothing is sent, with a link to order or ask on WhatsApp instead. Set it to `true` once `createOrder`, `submitEnquiry` and the sign-in functions call Supabase and Razorpay: the notes then disappear.
 
+One field is new since the brief. An order for a minis pack carries the perfumes the buyer chose in `pack_scents`, a list of `{ product_id, name, qty }`. Add a `pack_scents jsonb` column (nullable) to the `orders` table. Enquiries from the bulk orders page arrive with the subject "Bulk order" and the source `bulk-orders`.
+
+## Sizes, prices and minis packs
+
+- **Perfume:** every perfume comes in 100 ml and 50 ml, and its page opens on 100 ml. The 100 ml price follows the 50 ml price: ₹699 → ₹1,399, ₹799 → ₹1,599, ₹899 → ₹1,799 (`PRICE_100ML` in `products.ts`). `price_aed` holds the 100 ml price and `size_options` both sizes. Shop cards show the 100 ml price and "Also in 50 ml".
+- **Minis:** sold only in packs of 4 (₹399), 6 (₹699) and 12 (₹1,199). On a pack's page the buyer chooses its perfumes and may pick one perfume more than once. Buy now asks for the rest until the pack is full. The pack of 12 starts with one of each perfume.
+- **Price filter:** under ₹500, ₹500 to ₹999, ₹1,000 to ₹1,499 and ₹1,500 and over, tested against the listed price.
+
+## Bulk orders and gift hampers
+
+Companies can order in quantity: the home page's "Bulk orders" section, the `/bulk-orders` page with its enquiry form, a link in the menu and footer, and a strip at the foot of the shop. The wording promises no prices, discounts or minimum quantities; the store quotes those after an enquiry.
+
+Gift hampers are off the website at the client's request. Their home section, shop strip and gallery are in the first commit (`3a1e597`) if they come back. `/hampers` and `/gift-hampers` now open the shop.
+
 ## Deploying (Vercel)
 
-The site deploys to Vercel as a standard Next.js project: no build settings to change. `npm run build` first runs `scripts/scan-images.mjs` (see Pictures below).
+The site deploys to Vercel as a standard Next.js project: no build settings to change. `npm run build` first runs `scripts/scan-images.mjs` (see Pictures below). Most pages are built ahead and served from Vercel's network. The shop and the chat's AI answers run on the server, and `vercel.json` places them in Mumbai (`bom1`), near the store's customers.
 
 Settings (Project → Settings → Environment Variables, then redeploy):
 
@@ -56,19 +72,21 @@ Search engines:
 
 `scripts/scan-images.mjs` lists every picture in `public/` with its width and height in `src/lib/data/available-images.json`. It runs before `dev` and `build`, or with `npm run images`. The site uses the list to skip missing files and to frame pictures by their own shape: product galleries, the Why Meraki craft gallery and the films show whole pictures, so no bottle loses its cap.
 
-Pictures from Supabase are not in that list, so their frames fall back to fixed shapes (square for perfume, 4:5 for minis and hampers). Upload photos in those shapes, with the bottle centred and some space above the cap.
+Shop cards show each photo whole at one scale, so every bottle is the same size from card to card. Where a photo is narrower than its card, a soft blurred copy of the same photo fills the sides.
+
+Pictures from Supabase are not in that list, so their frames fall back to fixed shapes (square for perfume, 4:5 for minis). Upload photos in those shapes, with the bottle centred and some space above the cap.
 
 ## Soaps and candles (off the website)
 
 The client has taken soaps and candles off the site. Their products are still in the catalogue data, but `LIVE_TYPES` in `src/lib/catalog.ts` lists only perfume and minis, and `getProducts()` returns only those. As a result:
 
 - The shop has no soap or candle filters, and `?type=soaps` or `?type=candles` opens the whole shop.
-- `/soaps`, old soap and candle product pages, and `/collections#section-soaps` or `#section-candles` redirect to `/shop`.
+- `/soaps`, `/shop/category/soaps` and `/shop/category/candles`, old soap and candle product pages, and `/collections#section-soaps` or `#section-candles` lead to the shop.
 - The menu, footer, home category tiles, collections cards and search suggestions leave them out.
 - The home page's soap and candle section is hidden, and the sections after it are renumbered.
 - The chat and its optional AI prompt only know the perfumes and minis.
 
-To bring them back, add `"soaps"` and `"candles"` to `LIVE_TYPES`. Everything above follows from that list. Also restore the wording edited when they were removed, which no longer names soap and candles: the site title and description (`layout.tsx`, `page.tsx`), Why Meraki's intro and description, the story page, the store page's intro, the home story text, the footer line, the privacy policy's first paragraph, and the hero's hidden heading. The gift hamper copy still says hampers hold handmade soap and candles, as the hamper photos show.
+To bring them back, add `"soaps"` and `"candles"` to `LIVE_TYPES`. Everything above follows from that list. Also restore the wording edited when they were removed, which no longer names soap and candles: the site title and description (`layout.tsx`, `page.tsx`), Why Meraki's intro and description, the story page, the store page's intro, the home story text, the footer line, the privacy policy's first paragraph, and the hero's hidden heading.
 
 ## Chat assistant
 
@@ -89,12 +107,14 @@ Brief part 6 lists these:
 - **Phone numbers:** policy pages give +91 98229 15750; the rest of the site uses +91 99604 95039.
 - **Hours:** policy pages give support hours of 10 AM to 6 PM; the store hours are 10 am to 8 pm.
 - **Page descriptions:** some make claims the site doesn't support ("free delivery", "stores across India", "franchise", "organic soaps", "wellness products"). Each one is marked in the code with `// Part 6: claim to confirm with client`.
-- **Product data:** DVYN's notes are mood words, ROYALE has no notes, the Pack of 6 description says "Four", the Soap Pack of 4 price matches a single bar, and four candles show a weight of 1 g. The site hides the 1 g weights.
-- **Gift hampers:** with soaps and candles off the website, confirm whether hampers still include them. The hamper copy and photos say they do.
+- **Product data:** DVYN's notes are mood words, ROYALE has no notes, the Soap Pack of 4 price matches a single bar, and four candles show a weight of 1 g. The site hides the 1 g weights. The Pack of 6 description said "Four"; the site now says "Six".
+- **DVYN 100 ml:** the brief priced it at ₹1,299. With the new 100 ml prices it is ₹1,399, like the other ₹699 perfumes. Confirm.
+- **"Up to 36 hours":** the bar above the header, the home page, the FAQ and the chat say the perfumes are made with fine perfume oils that last up to 36 hours on skin (the client's claim; the FAQ said 8 to 12 hours before). Advertising rules in India expect a claim like this to be backed by a test, so keep a record of one. The number is `lasting.hours` in `src/lib/data/site.ts`.
+- **Minis packs:** confirm that the store can fill a pack with any perfumes the buyer chooses, repeats included.
 - **Store admin:** `/admin` is not part of this site. Set `NEXT_PUBLIC_ADMIN_URL` when the admin app has an address.
-- **Single mini:** the "Meraki Perfume Mini" (₹120) has no choice of scent, but its first photo shows the VOYAGE mini. Confirm which scent a buyer receives, or whether the product needs a scent option.
+- **Single mini:** the "Meraki Perfume Mini" (₹120) is off the site, since minis now come in packs only. Its old address opens the minis.
 - **Photography:** the product photos are 1080 px wide, which looks soft on large and high-density screens, most of all in the home page's campaign. Photos of 2000 px or more would make them sharp.
 
 ## Addresses
 
-The menu uses `/why-miraki` (spelled as on the live site). These redirects are in `next.config.mjs`: `/minis`, `/hampers`, `/gift-hampers`, `/heritage`, `/shop/category/minis` and `/collections?collection=men|women`. The old `/collections#section-…` links are redirected in the browser, and the old `?line=` shop parameter still works.
+The menu uses `/why-miraki` (spelled as on the live site). These redirects are in `next.config.mjs`: `/minis`, `/hampers`, `/gift-hampers`, `/corporate-gifting` (to `/bulk-orders`), `/product/meraki-perfume-mini`, `/heritage`, `/shop/category/minis` and `/collections?collection=men|women`. The old `/collections#section-…` links are redirected in the browser, and the old `?line=` shop parameter still works.

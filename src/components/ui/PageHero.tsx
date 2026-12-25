@@ -17,7 +17,7 @@ import { CoverPicture, Triptych } from "./PageHeroArt";
  * - "band": a letterbox band under the title (the default)
  * - "plate": the band set like a plate in a book, with a caption row to pick the picture
  * - "cover": a tall framed print beside the title; `flip` puts it on the left
- * - "triptych": the picture seen through three tall windows that drift apart on scroll
+ * - "triptych": three tall windows, each framing one of the pictures whole, that take turns and drift apart on scroll
  */
 export function PageHero({
   eyebrow, title, intro, actions, children, align = "split", crumbs, page, slides, band = true, index, look = "band", flip = false,

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import clsx from "clsx";
-import { getHomepageMedia } from "@/lib/api";
-import { posterFor } from "@/lib/data/site";
+import { getHomepageMedia, getProducts } from "@/lib/api";
+import { posterFor, reels } from "@/lib/data/site";
 import { PageHero } from "@/components/ui/PageHero";
 import { FilmFrame } from "@/components/ui/FilmFrame";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -13,7 +13,8 @@ import { ImageReveal, Parallax } from "@/components/motion/Parallax";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { HorizontalCraft } from "@/components/brand/HorizontalCraft";
 import { DrawnSteps } from "@/components/brand/DrawnSteps";
-import { isLiveType, linksToLiveType } from "@/lib/catalog";
+import { Reels, type Reel } from "@/components/home/Reels";
+import { isLiveType, linksToLiveType, priceLabel, sizeLabel } from "@/lib/catalog";
 import { ArrowRight } from "@/components/ui/Icons";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ const craft = [
   { title: "Rare ingredients", text: "Oud, roses, resins and citrus oils, sourced for purity and depth.", image: "/images/craft/rare-ingredients.webp", alt: "A bottle of VELVETT among agarwood, amber resin, roses and orange" },
   { title: "Master blending", text: "Balanced compositions that unfold from the top notes to the dry-down.", image: "/images/craft/master-blending.webp", alt: "A brass balance weighing a rose against resin, beside small vials of oil" },
   { title: "Atelier craft", text: "A modern house rooted in Indian craft, made with the precision of global perfumery.", image: "/images/craft/atelier-craft.webp", alt: "A copper still pouring perfume oil into a glass beaker" },
-  { title: "Long-lasting", text: "Concentrations made to stay close to the skin, then linger in memory.", image: "/images/craft/long-lasting.webp", alt: "An hourglass of golden sand beside a bottle of OSM" },
+  { title: "Long-lasting", text: "Fine perfume oils that stay on skin for up to 36 hours, then linger in memory.", image: "/images/craft/long-lasting.webp", alt: "An hourglass of golden sand beside a bottle of OSM" },
   { title: "Gift-ready", text: "Presentation that feels special before the first spray.", image: "/images/craft/gift-ready.webp", alt: "A white Meraki gift box tied with a satin ribbon" },
   { title: "Signature-worthy", text: "Distinct profiles that stand out without filling the room.", image: "/images/craft/signature-worthy.webp", alt: "A bottle of SCARLET with its striped label and red bow" },
 ];
@@ -37,20 +38,20 @@ const points = [
 ];
 
 /* Set on one shelf: the pictures stand on a common line, tallest first. While soaps and candles
-   are off the website (LIVE_TYPES in catalog.ts), the shelf holds perfume, minis and gift hampers. */
+   are off the website (LIVE_TYPES in catalog.ts), the shelf holds perfume, minis and bulk orders. */
 const SHELF = [
-  // the first card holds a square perfume photo, drawn 1.25 times the 4:5 frame's width
+  // the first and last cards hold square photos, drawn 1.25 times the 4:5 frame's width
   { span: "md:col-span-5", sizes: "(max-width: 768px) 112vw, 50vw" },
   { span: "md:col-span-4", sizes: "(max-width: 768px) 90vw, 32vw" },
-  { span: "md:col-span-3", sizes: "(max-width: 768px) 90vw, 24vw" },
+  { span: "md:col-span-3", sizes: "(max-width: 768px) 112vw, 30vw" },
 ];
-const perfumeCard = { title: "Perfume", text: "Eau de parfum for him and for her, in 50 ml bottles and 10 ml minis.", cta: "Shop perfumes", href: "/shop?type=perfume", img: "/images/products/sunshine-in-a-bottle-0.webp", alt: "A bottle of DVYN among jasmine flowers" };
+const perfumeCard = { title: "Perfume", text: "Eau de parfum for him and for her, in 100 ml and 50 ml bottles.", cta: "Shop perfumes", href: "/shop?type=perfume", img: "/images/products/sunshine-in-a-bottle-0.webp", alt: "A bottle of DVYN among jasmine flowers" };
 const soapCard = { title: "Handmade soap", text: "Bars for every skin type, with saffron, sandalwood, multani mitti, shea butter and more.", cta: "Shop soaps", href: "/shop?type=soaps", img: "/images/tiles/soaps.webp", alt: "Bars of ALSI BAR handmade soap with flax seeds" };
 const candleCard = { title: "Candles", text: "Boats, bouquets, diyas and urlis, for the home and for festivals.", cta: "Shop candles", href: "/shop?type=candles", img: "/images/products/flower-bouquet-candle-2.webp", alt: "A bouquet of flower candles in a pink gift box" };
-const minisCard = { title: "Minis", text: "10 ml bottles of our eau de parfum, on their own or in packs of 4, 6 or 12. A small way to try a scent before the 50 ml bottle.", cta: "Shop minis", href: "/shop?type=minis", img: "/images/products/meraki-perfume-minis-pack-of-12-0.webp", alt: "The Minis pack of 12 box with its twelve striped 10 ml bottles, among pearls and baby's breath" };
-const hamperCard = { title: "Gift hampers", text: "Made to order for birthdays, weddings, Diwali and corporate gifts. Tell us the occasion and your budget on WhatsApp.", cta: "See hampers", href: "/shop#hampers", img: "/images/hampers/osm-royale-box.webp", alt: "A gift box with OSM and Royale" };
+const minisCard = { title: "Minis", text: "10 ml bottles of our eau de parfum, in packs of 4, 6 or 12 that you fill with the perfumes you choose. A small way to try a scent before a full bottle.", cta: "Shop minis", href: "/shop?type=minis", img: "/images/products/meraki-perfume-minis-pack-of-12-0.webp", alt: "The Minis pack of 12 box with its twelve striped 10 ml bottles, among pearls and baby's breath" };
+const bulkCard = { title: "Bulk orders", text: "Perfume and minis in quantity, for companies: gifts for clients and teams, events and festive gifting.", cta: "About bulk orders", href: "/bulk-orders", img: "/images/campaign/osm-square.webp", alt: "OSM standing in still water before a setting sun, with white flowers" };
 const homeGoods = isLiveType("soaps") || isLiveType("candles");
-const range = (homeGoods ? [perfumeCard, soapCard, candleCard].filter((c) => linksToLiveType(c.href)) : [perfumeCard, minisCard, hamperCard])
+const range = (homeGoods ? [perfumeCard, soapCard, candleCard].filter((c) => linksToLiveType(c.href)) : [perfumeCard, minisCard, bulkCard])
   .map((c, i) => ({ ...c, ...SHELF[i] }));
 
 const steps = [
@@ -65,8 +66,13 @@ const aims = [
 ];
 
 export default async function WhyMerakiPage() {
-  const media = await getHomepageMedia();
+  const [media, products] = await Promise.all([getHomepageMedia(), getProducts()]);
   const film = media.why_meraki_video;
+  // Each reel's size and price come from its product ("100 ml · ₹1,599"); the film links to the story.
+  const reelViews: Reel[] = reels.map((r) => {
+    const p = r.slug ? products.find((x) => x.slug === r.slug) : undefined;
+    return { ...r, meta: p ? [sizeLabel(p), priceLabel(p)].filter(Boolean).join(" · ") : "Our story" };
+  });
 
   return (
     <>
@@ -117,10 +123,13 @@ export default async function WhyMerakiPage() {
         </div>
       </section>
 
-      {/* 03 · The range */}
+      {/* 03 · The bottles up close: the brand's three reels */}
+      <Reels reels={reelViews} index="03" />
+
+      {/* 04 · The range */}
       <section className="border-t border-line bg-porcelain py-24 md:py-36">
         <div className="container-lux">
-          <SectionHeading index="03" eyebrow="The range" title={homeGoods ? "Perfume, soap and *candles*" : "Perfume, minis and *gift hampers*"} />
+          <SectionHeading index="04" eyebrow="The range" title={homeGoods ? "Perfume, soap and *candles*" : "Perfume, minis and *bulk orders*"} />
           <div className="mt-16 grid gap-y-16 md:mt-20 md:grid-cols-12 md:grid-rows-[auto_auto] md:gap-y-0">
             {range.map((r, i) => (
               <Link key={r.title} href={r.href} className={clsx("group block md:row-span-2 md:grid md:grid-rows-subgrid", r.span)}>
@@ -146,7 +155,7 @@ export default async function WhyMerakiPage() {
         </div>
       </section>
 
-      {/* 04 · Women-led */}
+      {/* 05 · Women-led */}
       <section className="container-lux py-24 md:py-36">
         <div className="grid gap-20 lg:grid-cols-12 lg:gap-10">
           <div className="lg:sticky lg:top-28 lg:col-span-6 lg:self-start">
@@ -167,7 +176,7 @@ export default async function WhyMerakiPage() {
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8 lg:pt-10">
-            <Reveal className="mb-7"><Eyebrow index="04">Women-led</Eyebrow></Reveal>
+            <Reveal className="mb-7"><Eyebrow index="05">Women-led</Eyebrow></Reveal>
             <SplitText as="h2" text="Empowerment through *every creation*" className="display t-2 text-balance" />
             <div className="mt-9 space-y-5 text-[1.04rem] leading-[1.85] text-ink-soft">
               <Reveal><p>Meraki Blends is founded on a simple belief: when women gain skills, income and confidence, families and communities become stronger.</p></Reveal>

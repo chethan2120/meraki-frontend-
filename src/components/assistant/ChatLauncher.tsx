@@ -6,9 +6,10 @@ import clsx from "clsx";
 import { ChatIcon } from "../ui/Icons";
 
 /**
- * The chat's round launcher: dark chocolate, ringed in gold, at the bottom right. It stays mounted
- * while the chat is open (hidden and inert), so focus can return to it when the chat closes.
- * On product pages it sits higher on phones and tablets, above the sticky "Buy now" bar.
+ * The chat's round launcher: dark chocolate, ringed in gold, at the bottom right, just above the
+ * WhatsApp button. It stays mounted while the chat is open (hidden and inert), so focus can return to
+ * it when the chat closes. On product pages both sit higher on phones and tablets, above the sticky
+ * "Buy now" bar.
  */
 export function ChatLauncher({
   ref, hidden, unread, raised, onOpen,
@@ -26,7 +27,8 @@ export function ChatLauncher({
       transition={reduce ? { duration: 0.2, scale: { duration: 0 } } : { type: "spring", stiffness: 260, damping: 24, delay: hidden ? 0 : 0.2 }}
       className={clsx(
         "fixed right-4 z-[60] md:right-8",
-        raised ? "bottom-[88px] lg:bottom-8" : "bottom-4 md:bottom-8",
+        // the WhatsApp button below is 52 px tall on phones and 56 px from md: a 12 px gap above it
+        raised ? "bottom-[152px] md:bottom-[156px] lg:bottom-[100px]" : "bottom-[80px] md:bottom-[100px]",
         hidden && "pointer-events-none",
       )}
     >

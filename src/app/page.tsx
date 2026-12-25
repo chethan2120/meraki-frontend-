@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import { getCategoryTiles, getHomepageMedia, getProducts } from "@/lib/api";
-import { byType, filterProducts, formatPrice, lowestPrice, parseShopQuery, perfumesFor, priceLabel, signaturePicks, sizeLabel, sortProducts } from "@/lib/catalog";
-import { reels } from "@/lib/data/site";
+import { byType, filterProducts, formatPrice, lowestPrice, parseShopQuery, perfumesFor, signaturePicks, sortProducts } from "@/lib/catalog";
 import { HeroCampaign } from "@/components/home/HeroCampaign";
 import { heroScenes } from "@/lib/data/hero";
 import { NotesMarquee } from "@/components/home/NotesMarquee";
 import { CategoryTiles, type TileView } from "@/components/home/CategoryTiles";
 import { PerfumeShowcase } from "@/components/home/PerfumeShowcase";
 import { HimHer } from "@/components/home/HimHer";
-import { Reels, type Reel } from "@/components/home/Reels";
+import { LongLasting } from "@/components/home/LongLasting";
 import { OfferBanner } from "@/components/home/OfferBanner";
 import { MinisSection } from "@/components/home/MinisSection";
 import { SoapCandle } from "@/components/home/SoapCandle";
-import { HampersHome } from "@/components/home/HampersHome";
+import { BulkOrders } from "@/components/home/BulkOrders";
 import { StorySection } from "@/components/home/StorySection";
 import { Faq } from "@/components/home/Faq";
 import { Promises } from "@/components/home/Promises";
@@ -20,9 +19,9 @@ import { Reviews } from "@/components/home/Reviews";
 import { getReviews } from "@/lib/data/reviews";
 
 export const metadata: Metadata = {
-  title: { absolute: "Meraki Blends | Perfume, Minis and Gift Hampers" },
+  title: { absolute: "Meraki Blends | Long-Lasting Perfume and Minis" },
   description:
-    "Eau de parfum for him and for her, 10 ml minis and gift hampers from Meraki Blends, Nagpur. Delivery across India, with cash on delivery available.",
+    "Eau de parfum for him and for her in 100 ml and 50 ml, made with fine perfume oils that last up to 36 hours, and 10 ml minis in packs you fill. From Meraki Blends, Nagpur, delivered across India, with cash on delivery available. Bulk orders for companies.",
 };
 
 export default async function HomePage() {
@@ -54,7 +53,7 @@ export default async function HomePage() {
   const homeGoods = soaps.length > 0 || candles.length > 0;
   let num = 4; // 01 to 04 come before it
   const next = () => String(++num).padStart(2, "0");
-  const idx = { home: homeGoods ? next() : "", hampers: next(), story: next(), faq: next(), promises: next() };
+  const idx = { home: homeGoods ? next() : "", bulk: next(), story: next(), faq: next(), promises: next() };
 
   const pick = (list: typeof products, flag: "featured_soaps" | "featured_candles", n = 4) => {
     const f = list.filter((p) => p[flag]);
@@ -70,11 +69,11 @@ export default async function HomePage() {
     ),
   );
 
-  // Each reel's size and price come from its product ("50 ml · ₹799"); the film links to the story.
-  const reelViews: Reel[] = reels.map((r) => {
-    const p = r.slug ? products.find((x) => x.slug === r.slug) : undefined;
-    return { ...r, meta: p ? [sizeLabel(p), priceLabel(p)].filter(Boolean).join(" · ") : "Our story" };
-  });
+  // "Made to last" names the three stages of a perfume in Scarlet's notes (the first scene of the hero).
+  const scarlet = products.find((p) => p.slug === "seductive");
+  const lastingExample = scarlet
+    ? { name: scarlet.name.charAt(0) + scarlet.name.slice(1).toLowerCase(), href: `/product/${scarlet.slug}`, notes: [scarlet.notes_top[0] ?? null, scarlet.notes_heart[0] ?? null, scarlet.notes_base[0] ?? null] as [string | null, string | null, string | null] }
+    : null;
 
   return (
     <>
@@ -91,11 +90,11 @@ export default async function HomePage() {
           { key: "women", label: "For her", href: "/shop?collection=women", image: "/images/editorial/scarlet.webp", meta: `${women.length} perfumes, from ${formatPrice(lowestPrice(women))}` },
         ]}
       />
-      <Reels reels={reelViews} />
+      <LongLasting example={lastingExample} index="03" />
       <OfferBanner image={media.offer_top} />
       <MinisSection minis={minis} />
       {homeGoods && <SoapCandle soaps={pick(soaps, "featured_soaps")} candles={pick(candles, "featured_candles")} soapCount={soaps.length} candleCount={candles.length} index={idx.home} />}
-      <HampersHome index={idx.hampers} />
+      <BulkOrders index={idx.bulk} />
       <StorySection video={media.story_video} index={idx.story} />
       <Reviews reviews={reviews} />
       <Faq index={idx.faq} />

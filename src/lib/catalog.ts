@@ -43,11 +43,12 @@ export const FOR_OPTIONS = [
   { value: "unisex", label: "Unisex" },
 ] as const;
 
+/** Price ranges, tested against the price a card shows (a perfume's 100 ml price). */
 export const PRICE_OPTIONS = [
-  { value: "under-300", label: "Under ₹300", min: 0, max: 299 },
-  { value: "300-599", label: "₹300 to ₹599", min: 300, max: 599 },
-  { value: "600-899", label: "₹600 to ₹899", min: 600, max: 899 },
-  { value: "900-plus", label: "₹900 and above", min: 900, max: Infinity },
+  { value: "under-500", label: "Under ₹500", min: 0, max: 499 },
+  { value: "500-999", label: "₹500 to ₹999", min: 500, max: 999 },
+  { value: "1000-1499", label: "₹1,000 to ₹1,499", min: 1000, max: 1499 },
+  { value: "1500-plus", label: "₹1,500 and above", min: 1500, max: Infinity },
 ] as const;
 
 export const FAMILY_OPTIONS = [
@@ -128,13 +129,29 @@ export function optionLabel(o: SizeOption, unit: Product["size_unit"]): string {
   return "";
 }
 
+/** The size a product is shown in first: the option at its listed price (price_aed), else the first. */
+export function defaultOption(p: Product): SizeOption | null {
+  return p.size_options.find((o) => o.price_aed === p.price_aed) ?? p.size_options[0] ?? null;
+}
+
+/** Minis: the number of bottles in the pack ("Pack of 12" → 12). Null for anything else. */
+export function packSize(p: Product): number | null {
+  if (productType(p) !== "minis") return null;
+  const n = Number(p.pack_label?.match(/(\d+)/)?.[1]);
+  return n > 1 ? n : null;
+}
+
 export function sizeLabel(p: Product): string | null {
   const t = productType(p);
   if (t === "minis") {
-    const n = p.pack_label?.match(/(\d+)/)?.[1];
+    const n = packSize(p);
     return n ? `${n} × 10 ml` : "10 ml";
   }
-  if (p.size_options.length > 1) return `${p.size_options.length} sizes`;
+  if (p.size_options.length > 1) {
+    // bottle sizes: the one shown first ("100 ml"); other kinds of choice (flowers, small to large): how many
+    const d = defaultOption(p);
+    return d?.ml && p.size_options.every((o) => o.ml) ? optionLabel(d, p.size_unit) : `${p.size_options.length} sizes`;
+  }
   if (p.flower_count) return `${p.flower_count} flowers`;
   if (p.size_tier) return p.size_tier;
   // Weights of 1 g are an admin data error (brief, part 6) and are not shown.
@@ -142,12 +159,26 @@ export function sizeLabel(p: Product): string | null {
   return null;
 }
 
+/** The lowest price of any size ("from ₹699"). */
 export const minPrice = (p: Product) =>
   p.size_options.length ? Math.min(...p.size_options.map((o) => o.price_aed)) : p.price_aed;
 
 export const hasSizes = (p: Product) => p.size_options.length > 1;
 
-export const priceLabel = (p: Product) => (hasSizes(p) ? `From ${formatPrice(minPrice(p))}` : formatPrice(p.price_aed));
+/**
+ * The price a card shows: that of the size shown first. "From" only when that is also the cheapest
+ * size, so the word never hides a cheaper one (a perfume shows its 100 ml price, ₹1,399, and says
+ * "Also in 50 ml"; see `otherSizes`).
+ */
+export const priceLabel = (p: Product) =>
+  hasSizes(p) && p.price_aed <= minPrice(p) ? `From ${formatPrice(p.price_aed)}` : formatPrice(p.price_aed);
+
+/** The other bottle sizes, for a card: "Also in 50 ml". Null when there is one size. */
+export function otherSizes(p: Product): string | null {
+  const d = defaultOption(p);
+  const rest = p.size_options.filter((o) => o !== d && o.ml);
+  return d?.ml && rest.length ? `Also in ${rest.map((o) => optionLabel(o, p.size_unit)).join(" and ")}` : null;
+}
 
 /** Parses "Vibe: A • B Best For: X • Y". */
 export function parseShort(p: Product): { vibe: string[]; bestFor: string[] } | null {
@@ -229,7 +260,7 @@ function passes(p: Product, key: FilterKey, values: string[]): boolean {
     case "skin": return values.includes(skinSlug(p) ?? "");
     case "style": return values.includes(candleStyle(p) ?? "");
     case "price": {
-      const price = minPrice(p);
+      const price = p.price_aed; // the price the card shows
       return PRICE_OPTIONS.some((o) => values.includes(o.value) && price >= o.min && price <= o.max);
     }
   }
@@ -252,8 +283,8 @@ const typeOrder: Record<ProductType, number> = { perfume: 0, minis: 1, soaps: 2,
 export function sortProducts(list: Product[], sort: string): Product[] {
   const out = [...list];
   switch (sort) {
-    case "price-asc": return out.sort((a, b) => minPrice(a) - minPrice(b));
-    case "price-desc": return out.sort((a, b) => minPrice(b) - minPrice(a));
+    case "price-asc": return out.sort((a, b) => a.price_aed - b.price_aed);
+    case "price-desc": return out.sort((a, b) => b.price_aed - a.price_aed);
     case "newest": return out.sort((a, b) => b.created_at.localeCompare(a.created_at));
     case "name": return out.sort((a, b) => displayName(a).localeCompare(displayName(b)));
     default:
@@ -293,14 +324,14 @@ export function shopHeading(q: ShopQuery): { title: string; intro: string | null
   }
   if (t && only("type")) {
     switch (t) {
-      case "perfume": return { title: "Perfumes", intro: "Eau de parfum for him and for her.", crumb: "Perfumes" };
-      case "minis": return { title: "Perfume minis", intro: "10 ml bottles, one at a time or in packs of 4, 6 and 12.", crumb: "Minis" };
+      case "perfume": return { title: "Perfumes", intro: "Eau de parfum for him and for her, in 100 ml and 50 ml.", crumb: "Perfumes" };
+      case "minis": return { title: "Perfume minis", intro: "10 ml bottles in packs of 4, 6 and 12. You choose the perfumes in each pack.", crumb: "Minis" };
       case "soaps": return { title: "Handmade soaps", intro: "Bars for every skin type. Filter by skin type to find yours.", crumb: "Soaps" };
       case "candles": return { title: "Candles", intro: "Boats, bouquets, diyas and urlis, for the home and for festivals.", crumb: "Candles" };
     }
   }
   const isEmpty = FILTER_KEYS.every((k) => q[k].length === 0);
-  const intro = isLiveType("soaps") || isLiveType("candles") ? "Perfume, minis, handmade soap and candles." : "Eau de parfum, minis and gift hampers.";
+  const intro = isLiveType("soaps") || isLiveType("candles") ? "Perfume, minis, handmade soap and candles." : "Eau de parfum in 100 ml and 50 ml, and 10 ml minis in packs.";
   return { title: "Shop all", intro: isEmpty ? intro : null, crumb: isEmpty ? null : "Filtered" };
 }
 

@@ -14,6 +14,7 @@ import { SplitText } from "../motion/SplitText";
 import { Reveal } from "../motion/Reveal";
 import { useLenis } from "../motion/SmoothScroll";
 import { ProductCard } from "../shop/ProductCard";
+import { packText } from "../shop/PackPicker";
 import { SmartImage } from "../ui/SmartImage";
 import { ArtImage } from "../ui/ArtImage";
 import { Eyebrow } from "../ui/SectionHeading";
@@ -285,6 +286,7 @@ function OrderCard({ order: o, delay = 0, compact }: { order: Order; delay?: num
             </div>
             <p className="name-caps mt-2.5 truncate text-[1.05rem] sm:text-[1.2rem]">{o.product_name}</p>
             <p className="mt-1 text-[0.82rem] text-muted">{[o.size_label, when(o.created_at)].filter(Boolean).join(" · ")}</p>
+            {o.pack_scents?.length ? <p className="mt-1 text-[0.78rem] leading-snug text-ink-soft">{packText(o.pack_scents)}</p> : null}
           </div>
           <div className="shrink-0 text-right">
             <p className="font-display text-[1.3rem] leading-none tabular-nums text-ink sm:text-[1.55rem]">{formatPrice(o.total)}</p>

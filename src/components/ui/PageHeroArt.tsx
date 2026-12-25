@@ -70,8 +70,28 @@ export function CoverPicture({ slides, className }: { slides: PageHeroSlide[]; c
 }
 
 /**
- * The page's picture seen through three tall windows, as one continuous scene. As the page
- * scrolls, the outer windows drift one way and the middle one the other, like panels of a screen.
+ * One layer of a triptych window. The window's new picture is uncovered from its right edge over the
+ * one before it (a wipe, so the perfumes seem to move along the row); the one before stays whole
+ * beneath until the wipe ends, and the rest wait, covered, with no transition.
+ */
+const wipe = (shown: boolean, under: boolean, delay = 0) => ({
+  className: clsx(
+    "absolute inset-0",
+    shown
+      ? "z-[2] [clip-path:inset(0_0_0_0)] transition-[clip-path] duration-[1300ms] ease-[var(--ease-curtain)]"
+      : under
+        ? "z-[1] [clip-path:inset(0_0_0_0)]"
+        : "z-0 [clip-path:inset(0_0_0_100%)]",
+  ),
+  style: shown ? { transitionDelay: `${delay}ms` } : undefined,
+});
+
+/**
+ * Three tall windows side by side. With three or more pictures, each window frames a whole picture
+ * of its own, centred on its bottle (the page heroes are clean scenes with the bottle in the middle),
+ * so three perfumes stand side by side; every few seconds they move along one window. With fewer
+ * pictures, the windows show one picture as a continuous scene. As the page scrolls, the outer
+ * windows drift one way and the middle one the other, like panels of a screen.
  */
 export function Triptych({ slides, className }: { slides: PageHeroSlide[]; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -81,16 +101,18 @@ export function Triptych({ slides, className }: { slides: PageHeroSlide[]; class
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const outer = useTransform(scrollYProgress, [0, 1], [-28, 28]);
   const middle = useTransform(scrollYProgress, [0, 1], [36, -36]);
+  const own = slides.length >= 3;
   return (
     <div ref={ref} className={clsx("mx-[var(--gutter)] grid grid-cols-3 gap-2 [--gap:0.5rem] sm:gap-4 sm:[--gap:1rem]", className)}>
       {[0, 1, 2].map((k) => (
-        <Panel key={k} k={k} slides={slides} i={i} prev={prev} drift={reduce ? undefined : k === 1 ? middle : outer} startShown={startShown} />
+        <Panel key={k} k={k} slides={slides} i={i} prev={prev} own={own} drift={reduce ? undefined : k === 1 ? middle : outer} startShown={startShown} />
       ))}
     </div>
   );
 }
 
-function Panel({ k, slides, i, prev, drift, startShown }: { k: number; slides: PageHeroSlide[]; i: number; prev: number | null; drift?: MotionValue<number>; startShown: boolean }) {
+function Panel({ k, slides, i, prev, own, drift, startShown }: { k: number; slides: PageHeroSlide[]; i: number; prev: number | null; own: boolean; drift?: MotionValue<number>; startShown: boolean }) {
+  const count = slides.length;
   return (
     <motion.div style={drift ? { y: drift } : undefined} className={clsx(k === 1 && "translate-y-6 sm:translate-y-10")}>
       <motion.div
@@ -99,15 +121,36 @@ function Panel({ k, slides, i, prev, drift, startShown }: { k: number; slides: P
         animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
         transition={{ duration: 1.4, delay: 0.25 + k * 0.14, ease: [0.76, 0, 0.24, 1] }}
       >
-        {/* each window shows its third of one picture: the picture spans all three windows and the gaps,
-            so the three together are about 3:1 on a laptop (the wide file) and 2:1 on a phone (the mid file) */}
-        <div className="absolute inset-y-0" style={{ width: "calc(300% + 2 * var(--gap))", left: `calc(${-k} * (100% + var(--gap)))` }}>
-          {slides.map((s, n) => (
-            <div key={s.image_url + n} aria-hidden={k > 0 || n !== i} {...layer(n, i, prev, k * 160)}>
-              <ArtImage desktop={s.image_url} tablet={s.image_url_tablet} mobile={s.image_url_mobile} alt={k === 0 ? s.alt : ""} priority={n === 0} loading="eager" sizes="100vw" />
-            </div>
-          ))}
-        </div>
+        {own ? (
+          // window k shows picture i + k: the 2:1 mid file, cropped from its sides only, so the bottle
+          // in its middle stays whole from cap to base; it is drawn about twice as wide as it is tall
+          slides.map((s, n) => {
+            const shown = n === (i + k) % count;
+            return (
+              <div key={s.image_url + n} aria-hidden={!shown} {...wipe(shown, prev !== null && n === (prev + k) % count, k * 160)}>
+                <ArtImage
+                  desktop={s.image_url_tablet ?? s.image_url}
+                  tablet={s.image_url_tablet}
+                  mobile={s.image_url_mobile}
+                  alt={s.alt}
+                  priority={n === k}
+                  loading="eager"
+                  sizes="(min-width: 1024px) 62vw, (min-width: 640px) 84vw, 92vw"
+                />
+              </div>
+            );
+          })
+        ) : (
+          // each window shows its third of one picture: the picture spans all three windows and the gaps,
+          // so the three together are about 3:1 on a laptop (the wide file) and 2:1 on a phone (the mid file)
+          <div className="absolute inset-y-0" style={{ width: "calc(300% + 2 * var(--gap))", left: `calc(${-k} * (100% + var(--gap)))` }}>
+            {slides.map((s, n) => (
+              <div key={s.image_url + n} aria-hidden={k > 0 || n !== i} {...layer(n, i, prev, k * 160)}>
+                <ArtImage desktop={s.image_url} tablet={s.image_url_tablet} mobile={s.image_url_mobile} alt={k === 0 ? s.alt : ""} priority={n === 0} loading="eager" sizes="100vw" />
+              </div>
+            ))}
+          </div>
+        )}
       </motion.div>
     </motion.div>
   );

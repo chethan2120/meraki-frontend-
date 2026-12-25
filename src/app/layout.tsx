@@ -32,11 +32,11 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", displa
 export const metadata: Metadata = {
   metadataBase: new URL(business.url),
   title: {
-    default: "Meraki Blends | Perfume, Minis and Gift Hampers",
+    default: "Meraki Blends | Long-Lasting Perfume and Minis",
     template: "%s | Meraki Blends",
   },
   description:
-    "Eau de parfum for him and for her, 10 ml minis and gift hampers from Meraki Blends, Nagpur. Delivery across India, with cash on delivery available.",
+    "Eau de parfum for him and for her in 100 ml and 50 ml, made with fine perfume oils that last up to 36 hours, and 10 ml minis in packs you fill. From Meraki Blends, Nagpur, delivered across India, with cash on delivery available.",
   icons: { icon: "/brand/logo.webp" },
   openGraph: {
     siteName: "Meraki Blends",

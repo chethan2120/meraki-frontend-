@@ -79,7 +79,7 @@ export function kindOf(p: Product): string {
   }
 }
 
-/** Sizes with their prices: "50 ml for ₹699 or 100 ml for ₹1,299". */
+/** Sizes with their prices: "50 ml for ₹699 or 100 ml for ₹1,399". */
 export function sizesWithPrices(p: Product): string {
   if (p.size_options.length > 1)
     return joinList(p.size_options.map((o) => `${optionLabel(o, p.size_unit)} for ${formatPrice(o.price_aed)}`), "or");
@@ -92,7 +92,8 @@ export function detailsText(p: Product, askedStock = false): string {
     ? `It comes in ${sizesWithPrices(p)}.`
     : sizeLabel(p) ? `${capital(sizesWithPrices(p))}.` : `It costs ${formatPrice(p.price_aed)}.`;
   const stock = askedStock ? " Its page shows if a size is sold out." : "";
-  return `${displayName(p)} is ${kindOf(p)}. ${sizes}${stock}`;
+  const pack = productType(p) === "minis" && p.pack_label ? " You choose the perfumes that go in it, on its page." : "";
+  return `${displayName(p)} is ${kindOf(p)}. ${sizes}${pack}${stock}`;
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

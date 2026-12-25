@@ -130,6 +130,13 @@ export interface TrackingEvent {
   location?: string;
 }
 
+/** One perfume in a minis pack, as the buyer chose it: `qty` bottles of it. */
+export interface PackScent {
+  product_id: string;
+  name: string;
+  qty: number;
+}
+
 export interface Order {
   id: string;
   order_number: string;
@@ -138,6 +145,12 @@ export interface Order {
   product_name: string;
   product_image: string;
   size_label: string | null;
+  /**
+   * Minis packs only: the perfumes the buyer chose for the pack (the quantities add up to the pack
+   * size). Null or absent for anything else. NEW: the orders table needs a `pack_scents` jsonb
+   * column for it (see README).
+   */
+  pack_scents?: PackScent[] | null;
   price: number;
   discount: number;
   shipping: number;

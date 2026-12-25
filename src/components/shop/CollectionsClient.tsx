@@ -11,7 +11,7 @@ const LEGACY: Record<string, string> = {
   // soaps and candles are off the website for now: their old links open the whole shop
   "#section-soaps": linksToLiveType("/shop?type=soaps") ? "/shop?type=soaps" : "/shop",
   "#section-candles": linksToLiveType("/shop?type=candles") ? "/shop?type=candles" : "/shop",
-  "#section-hampers": "/shop#hampers",
+  "#section-hampers": "/shop", // gift hampers are off the website
 };
 
 /** Old /collections#section-… links keep working. */

@@ -1,4 +1,4 @@
-import { business } from "../data/site";
+import { bulk, business, lasting } from "../data/site";
 import type { ShippingSettings } from "../types";
 
 /**
@@ -45,15 +45,17 @@ export function chatCopy(s: ShippingSettings) {
     cancel: `You can cancel within 24 hours of ordering, as long as the order has not shipped. Message us on WhatsApp or email ${business.email} with your order number.`,
     track: "Sign in to see your orders and their status. We also email a tracking number when your parcel ships.",
 
-    gifts: "Our hampers pair perfume with handmade soap and candles. The minis also make a good gift: packs of 4, 6 or 12 bottles of 10 ml.",
-    giftsCustom: "For weddings, festivals or corporate orders, message us on WhatsApp and we will put a hamper together with you.",
+    gifts: "Every perfume comes in 100 ml and 50 ml, and the minis make a good gift too: packs of 4, 6 or 12 bottles of 10 ml, filled with the perfumes you choose.",
+    bulk: "For companies we take bulk orders of perfume and minis: gifts for clients and teams, events and festive gifting. Tell us how many you need, which perfumes and by when, and we will reply with prices and a delivery date.",
     giftPicks: (who: "her" | "him") => `Our signature perfumes for ${who}:`,
-    giftHamper: "For a hamper with handmade soap and candles, tell us the occasion and your budget on WhatsApp.",
+    giftMinis: "To give a choice of scents, a minis pack holds 4, 6 or 12 bottles of the perfumes you pick.",
+    hampers: "Gift hampers are not on our website at the moment. For a gift, the minis come in packs of 4, 6 or 12 with the perfumes you choose, and for companies we take bulk orders.",
+    sizes: "Every perfume comes in 100 ml and 50 ml: choose the size on its page. Minis are 10 ml bottles in packs of 4, 6 or 12, and you choose the perfumes in each pack.",
 
     person: `Our team can help on WhatsApp, or call ${business.phone}.`,
     store: `Our store is at ${business.address}.`,
     hours: `The store is open ${business.hours}.`,
-    longevity: "Our perfumes are eau de parfum, and most last 8 to 12 hours on skin. Spray on moisturised pulse points (wrists, neck, behind the ears) and don't rub them together.",
+    longevity: `Our perfumes are eau de parfum, made with fine perfume oils, and last up to ${lasting.hours} hours on skin. Spray on moisturised pulse points (wrists, neck, behind the ears) and don't rub them together.`,
     budget: (n: number) => `At ₹${n.toLocaleString("en-IN")} or less:`,
     closest: (n: number) => (n === 1 ? "Here is the closest match:" : "These are the closest matches:"),
     unknown: "I don't have an answer for that. Our team can help on WhatsApp.",
@@ -69,5 +71,5 @@ export const waText = {
   general: "Hello Meraki Blends, I have a question.",
   about: (name: string) => `Hello Meraki Blends, I have a question about ${name}.`,
   cancel: "Hello Meraki Blends, I would like to cancel an order. My order number is ",
-  hamper: "Hello Meraki Blends, I would like to order a gift hamper.",
+  bulk: bulk.waText,
 };

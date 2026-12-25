@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "predev": "node scripts/scan-images.mjs",
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
     "prebuild": "node scripts/scan-images.mjs",
     "build": "next build",
     "start": "next start",

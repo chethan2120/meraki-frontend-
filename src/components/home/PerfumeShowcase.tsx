@@ -41,7 +41,7 @@ export function PerfumeShowcase({ lists, from }: { lists: Record<TabKey, Product
       <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-line" />
       <div className="container-lux">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHeading index="02" eyebrow="Eau de parfum" title="Our *perfumes*" size="t-1" intro={<>Eau de parfum in 50 ml bottles, from {from}.</>} />
+          <SectionHeading index="02" eyebrow="Eau de parfum" title="Our *perfumes*" size="t-1" intro={<>Eau de parfum in 100 ml and 50 ml bottles, from {from} for 50 ml.</>} />
 
           <div className="flex flex-col gap-6 lg:items-end">
             <div role="tablist" aria-label="Perfume lists" className="flex gap-7 border-b border-line sm:gap-10">

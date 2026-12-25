@@ -9,7 +9,7 @@ import { whatsappFor } from "@/lib/assistant/script";
 import { WhatsAppIcon } from "../ui/Icons";
 
 /**
- * A round paper button above the chat launcher (same size, same edge, 12 px apart). WhatsApp's green
+ * A round paper button below the chat launcher (same size, same edge, 12 px apart). WhatsApp's green
  * rises through it on hover. It opens a chat with the shop's number (site.ts) with a message ready
  * to send; on a product page the message names that product. Hidden while the chat panel is open.
  */
@@ -41,8 +41,8 @@ export function WhatsAppButton() {
         "group fixed right-4 z-[60] grid h-[52px] w-[52px] place-items-center rounded-full border border-line-strong bg-paper text-[#1f9d55] md:right-8 md:h-14 md:w-14",
         "shadow-[0_14px_30px_-16px_rgba(42,27,20,0.55)] transition-[translate,box-shadow,border-color] duration-500 ease-[var(--ease-lux)]",
         "hover:-translate-y-0.5 hover:border-[#25D366] hover:shadow-[0_18px_36px_-16px_rgba(31,157,85,0.6)]",
-        // the chat launcher is 52 px tall on phones and 56 px from md; this keeps a 12 px gap above it
-        onProduct ? "bottom-[152px] md:bottom-[156px] lg:bottom-[100px]" : "bottom-[80px] md:bottom-[100px]",
+        // the lowest button; on product pages it sits above the sticky "Buy now" bar on phones and tablets
+        onProduct ? "bottom-[88px] lg:bottom-8" : "bottom-4 md:bottom-8",
       )}
     >
       <span aria-hidden className="absolute inset-0 overflow-hidden rounded-full">

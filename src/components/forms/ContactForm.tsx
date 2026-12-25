@@ -26,8 +26,15 @@ function validate(v: Values): Errors {
   return e;
 }
 
-/** The contact form used on Visit us and Contact. Each message is saved as an enquiry. */
-export function ContactForm({ source }: { source: string }) {
+/**
+ * The contact form used on Visit us, Contact and Bulk orders. Each message is saved as an enquiry
+ * under `subject`; `hint` says what to write, and `waText` starts the WhatsApp message offered instead.
+ */
+export function ContactForm({
+  source, subject = "Contact form", hint = "A perfume you are curious about, an order, a bulk order or a visit", waText,
+}: { source: string; subject?: string; hint?: string; waText?: string }) {
+  // field ids from the source ("/contact" → "cf-contact"): letters, digits and dashes only
+  const fid = `cf-${source.replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "")}`;
   const [v, setV] = useState<Values>(empty);
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState(false);
@@ -46,12 +53,12 @@ export function ContactForm({ source }: { source: string }) {
     setErrors(errs);
     if (Object.keys(errs).length) {
       const first = Object.keys(errs)[0];
-      document.getElementById(`cf-${source}-${first}`)?.focus();
+      document.getElementById(`${fid}-${first}`)?.focus();
       return;
     }
     setState("sending");
     try {
-      await submitEnquiry({ source, subject: "Contact form", product: null, name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim(), message: v.message.trim() });
+      await submitEnquiry({ source, subject, product: null, name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim(), message: v.message.trim() });
       setState("sent");
     } catch {
       setState("failed");
@@ -89,10 +96,10 @@ export function ContactForm({ source }: { source: string }) {
             transition={{ duration: 0.6, ease }}
             className="grid gap-x-5 gap-y-6 sm:grid-cols-2"
           >
-            <Field id={`cf-${source}-name`} label="Name" value={v.name} onChange={set("name")} error={errors.name} autoComplete="name" />
-            <Field id={`cf-${source}-phone`} label="Phone number" hint="10-digit mobile number" value={v.phone} onChange={set("phone")} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" />
-            <Field id={`cf-${source}-email`} label="Email address" value={v.email} onChange={set("email")} error={errors.email} type="email" autoComplete="email" className="sm:col-span-2" />
-            <Field id={`cf-${source}-message`} label="Message" hint="A perfume you are curious about, a gift hamper, a bulk order or a visit" value={v.message} onChange={set("message")} error={errors.message} textarea className="sm:col-span-2" />
+            <Field id={`${fid}-name`} label="Name" value={v.name} onChange={set("name")} error={errors.name} autoComplete="name" />
+            <Field id={`${fid}-phone`} label="Phone number" hint="10-digit mobile number" value={v.phone} onChange={set("phone")} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" />
+            <Field id={`${fid}-email`} label="Email address" value={v.email} onChange={set("email")} error={errors.email} type="email" autoComplete="email" className="sm:col-span-2" />
+            <Field id={`${fid}-message`} label="Message" hint={hint} value={v.message} onChange={set("message")} error={errors.message} textarea className="sm:col-span-2" />
 
             <div className="mt-2 flex flex-col items-start gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:gap-7">
               <button type="submit" disabled={state === "sending"} className="btn btn-primary sm:min-w-[15rem]">
@@ -106,7 +113,7 @@ export function ContactForm({ source }: { source: string }) {
             </div>
             <PreviewNote className="sm:col-span-2">
               Messages sent here do not reach the store until its backend is connected. For now,{" "}
-              <a href={waLink()} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">message us on WhatsApp</a> or call{" "}
+              <a href={waLink(waText)} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">message us on WhatsApp</a> or call{" "}
               <a href={business.phoneHref} className="whitespace-nowrap text-ink underline underline-offset-4">{business.phone}</a>.
             </PreviewNote>
             <AnimatePresence>

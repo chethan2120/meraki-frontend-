@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { shippingCopy, useStore } from "@/lib/store";
-import { business, waLink } from "@/lib/data/site";
+import { business, lasting, waLink } from "@/lib/data/site";
 import { SectionHeading } from "../ui/SectionHeading";
 import { Reveal } from "../motion/Reveal";
 import { PinIcon, PhoneIcon, ClockIcon, ArrowUpRight, ArrowRight } from "../ui/Icons";
@@ -16,12 +16,13 @@ export function Faq({ index = "08" }: { index?: string }) {
   const [open, setOpen] = useState<number | null>(0);
 
   const qa = [
-    { q: "How long does a Meraki perfume last?", a: "Our perfumes are eau de parfum, and most last 8 to 12 hours on skin. Spray on the wrists and neck, and don't rub them together." },
-    { q: "How do I choose a scent without smelling it?", a: "Every product page lists the top, heart and base notes. You can also start with a pack of four 10 ml minis, or answer three questions in the chat and get three suggestions." },
+    { q: "How long does a Meraki perfume last?", a: `Our perfumes are eau de parfum, made with fine perfume oils, and last up to ${lasting.hours} hours on skin. Spray on the wrists and neck, and don't rub them together.` },
+    { q: "How do I choose a scent without smelling it?", a: "Every product page lists the top, heart and base notes. You can also start with a pack of four 10 ml minis, choosing the perfumes that go in it, or answer three questions in the chat and get three suggestions." },
+    { q: "Which sizes do your perfumes come in?", a: "Every perfume comes in 100 ml and 50 ml: pick the size on its page. Minis are 10 ml bottles in packs of 4, 6 or 12, and you choose the perfumes that go in each pack." },
     { q: "How long does delivery take?", a: `We pack orders in 1–3 business days. Delivery anywhere in India then takes 5–7 business days. ${c.flat}` },
     { q: "Can I pay cash on delivery?", a: c.cod ? `${c.codYes} You can also pay by UPI, card or net banking through Razorpay.` : "You can pay by UPI, card or net banking through Razorpay." },
     { q: "Can I return a product?", a: `Yes, within 7 days of delivery if it is unopened. If something arrives damaged or wrong, email ${business.email} with photos within 48 hours of delivery and we will send a replacement or refund you in full.` },
-    { q: "Do you make gift hampers?", a: "Yes. Our hampers pair perfume with handmade soap and candles. For weddings, festivals or corporate orders, message us on WhatsApp and we will put one together with you." },
+    { q: "Do you take bulk orders for companies?", a: "Yes: perfume and minis in quantity, for gifts to clients and teams, events and festive gifting. Tell us how many you need, which perfumes and by when, on WhatsApp or on our Bulk orders page, and we will reply with prices and a delivery date." },
   ];
 
   return (

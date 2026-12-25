@@ -18,7 +18,8 @@ export const business = {
   instagram: "https://share.google/EVV5DNAGNwotN56mA",
   linkedin: "https://www.linkedin.com/in/ritika-agrawal-56185715",
   founder: "Ritika Agrawal",
-  credit: "Designed and maintained by WebNxt",
+  /** The footer's credit line: the studio's name links to its website. */
+  credit: { text: "Designed and maintained by", name: "WebNxt", href: "https://webnxt.co" },
 };
 
 export const waLink = (text?: string) =>
@@ -64,15 +65,17 @@ export const heroSlides: HeroSlide[] = [
 /**
  * Tile images. The live admin tiles for Men, Women, Gift Hampers and Candles are 232 × 174 px,
  * too small for this layout, so the sample data uses product and campaign photos instead.
+ * Gift hampers, soaps and candles are off the website (December 2026): the hamper tile gave its
+ * place to "All perfumes", and the soap and candle tiles hide while their lines are off (LIVE_TYPES).
  */
 export const categoryTiles: CategoryTile[] = [
   { id: "tile-men", slug: "men", label: "Men", image_url: "/images/editorial/rydr.webp", href: "/shop?collection=men", kind: "shop_filter", sort_order: 0, is_active: true, empty_message: null },
   { id: "tile-women", slug: "women", label: "Women", image_url: "/images/products/bold-femininity-0.webp", href: "/shop?collection=women", kind: "shop_filter", sort_order: 1, is_active: true, empty_message: null },
-  { id: "tile-hampers", slug: "gift-hampers", label: "Gift Hampers", image_url: "/images/hampers/navy-box-rose-candle.webp", href: "/shop#hampers", kind: "anchor", sort_order: 2, is_active: true, empty_message: null },
+  { id: "tile-perfumes", slug: "perfumes", label: "All perfumes", image_url: "/images/editorial/osm.webp", href: "/shop?type=perfume", kind: "shop_filter", sort_order: 2, is_active: true, empty_message: null },
   { id: "tile-soaps", slug: "soaps", label: "Soaps", image_url: "/images/tiles/soaps.webp", href: "/shop?type=soaps", kind: "shop_filter", sort_order: 3, is_active: true, empty_message: null },
   { id: "tile-candles", slug: "candles", label: "Candles", image_url: "/images/products/flower-bouquet-candle-2.webp", href: "/shop?type=candles", kind: "shop_filter", sort_order: 4, is_active: true, empty_message: null },
   { id: "tile-minis", slug: "minis", label: "Minis", image_url: "/images/products/meraki-perfume-minis-pack-of-12-0.webp", href: "/shop?type=minis", kind: "shop_filter", sort_order: 5, is_active: true, empty_message: null },
-  { id: "tile-designer", slug: "designer", label: "Designer", image_url: "/images/editorial/osm.webp", href: "/shop/category/designer", kind: "product_list", sort_order: 6, is_active: false, empty_message: null },
+  { id: "tile-designer", slug: "designer", label: "Designer", image_url: "/images/campaign/osm-square.webp", href: "/shop/category/designer", kind: "product_list", sort_order: 6, is_active: false, empty_message: null },
 ];
 
 /**
@@ -93,29 +96,32 @@ export const homepageMedia: HomepageMedia = {
 export const posterFor = (video: string | null, fallback = "/videos/film-osm.webp") =>
   video && video.startsWith("/videos/") ? video.replace(/\.mp4$/, ".webp") : fallback;
 
-/** Reels shown in "See the bottles up close". `slug` links the reel to its product (price and size come from it). */
+/** Reels shown on Why Meraki ("See the bottles up close"). `slug` links the reel to its product (price and size come from it). */
 export const reels: { id: string; label: string; slug: string | null; href: string; video: string; poster: string; sound: boolean }[] = [
   { id: "reel-rydr", label: "RYDR", slug: "built-for-the-journey", href: "/product/built-for-the-journey", video: "/videos/reel-rydr.mp4", poster: "/videos/reel-rydr.webp", sound: false },
   { id: "reel-desire", label: "DESIRE", slug: "effortless-elegance", href: "/product/effortless-elegance", video: "/videos/reel-desire.mp4", poster: "/videos/reel-desire.webp", sound: true },
   { id: "reel-film", label: "A Meraki Blends film", slug: null, href: "/story", video: "/videos/reel-film.mp4", poster: "/videos/reel-film.webp", sound: true },
 ];
 
-export const hampersHome = [
-  { src: "/images/hampers/navy-box-rose-candle.webp", alt: "A Meraki gift box with perfume, soap and candles" },
-  { src: "/images/hampers/wooden-tray.webp", alt: "A wooden gift tray with candles and a red rose" },
-  { src: "/images/hampers/navy-box-shell-candle.webp", alt: "A gift box with Scarlet and Midnight Saffron, soap and candles" },
-  { src: "/images/hampers/osm-royale-box.webp", alt: "A gift box with OSM and Royale" },
-];
+/*
+ * Gift hampers are off the website (December 2026). Their sections, photos and copy are in the
+ * repository's first commit if they come back; the photos are still in /public/images/hampers.
+ */
 
-/** The brief's first photo here is the "Curated by Meraki" case, which shows bottles that are not Meraki's (part 6), so another navy box stands in. */
-export const hampersShop = [
-  { src: "/images/hampers/navy-box-heart-diya.webp", alt: "A navy Meraki gift box with perfume, soap and candles" },
-  { src: "/images/hampers/navy-box-heart-soap.webp", alt: "A gift box with Scarlet, Midnight Saffron, a room freshener, a heart soap and a rose candle" },
-  { src: "/images/hampers/wooden-tray.webp", alt: "A wooden gift tray with candles, soap and a red rose" },
-  { src: "/images/hampers/osm-royale-box.webp", alt: "A gift box with OSM, Royale and a card" },
-];
+/* ---------- Bulk orders for companies (December 2026) ---------- */
 
-export const hamperOccasions = ["Birthdays", "Weddings", "Diwali", "Corporate gifts"];
+export const bulk = {
+  /** The WhatsApp message a bulk enquiry starts with. */
+  waText: "Hello Meraki Blends, I would like to place a bulk order for my company.",
+  /** What companies order for. Uses, not offers: no prices, discounts or minimums are promised. */
+  uses: ["Gifts for clients", "Gifts for your team", "Events and launches", "Diwali and festive gifting"],
+  /** The photo: six minis lined up on stone. */
+  image: "/images/products/meraki-perfume-minis-pack-of-6-1.webp",
+  imageAlt: "Six Meraki Blends minis lined up on stone plinths: OSM, Savage, DVYN, Bliss, Intenza and Royale",
+};
+
+/** The perfume oils: the client's claim (December 2026). Shown in the bar above the header, in "Made to last", the FAQ and the chat. */
+export const lasting = { hours: 36 };
 
 /* ---------- Page heroes (admin: one or more images per inner page) ---------- */
 

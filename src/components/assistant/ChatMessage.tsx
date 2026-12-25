@@ -6,7 +6,7 @@ import clsx from "clsx";
 import type { Product } from "@/lib/types";
 import type { BotPart, LinkAction } from "@/lib/assistant/script";
 import { compareRows } from "@/lib/assistant/catalogue";
-import { displayName, parseShort, priceLabel, sizeLabel } from "@/lib/catalog";
+import { displayName, formatPrice, hasSizes, optionLabel, parseShort, priceLabel, sizeLabel } from "@/lib/catalog";
 import { lookFor } from "@/lib/data/style";
 import { ArrowUpRight, SparkIcon } from "../ui/Icons";
 import { SmartImage } from "../ui/SmartImage";
@@ -67,7 +67,12 @@ export function ChatMessage({ m, find, onNavigate }: { m: Msg; find: Find; onNav
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold uppercase tracking-[0.08em] text-ink">{displayName(p)}</p>
                   <p className="truncate text-xs text-muted">{parseShort(p)?.vibe.join(" · ") ?? p.category}</p>
-                  <p className="text-xs tabular-nums text-gold-deep">{[sizeLabel(p), priceLabel(p)].filter(Boolean).join(" · ")}</p>
+                  {/* every size with its price (50 ml ₹699 · 100 ml ₹1,399), so a budget answer shows the size that fits */}
+                  <p className="text-xs tabular-nums text-gold-deep">
+                    {hasSizes(p)
+                      ? p.size_options.map((o) => `${optionLabel(o, p.size_unit)} ${formatPrice(o.price_aed)}`).join(" · ")
+                      : [sizeLabel(p), priceLabel(p)].filter(Boolean).join(" · ")}
+                  </p>
                 </div>
                 <ArrowUpRight size={16} className="shrink-0 text-muted transition-all duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
               </Link>

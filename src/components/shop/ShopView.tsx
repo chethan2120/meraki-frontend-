@@ -1,25 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import type { Product } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import {
   FAMILY_OPTIONS, FOR_OPTIONS, PRICE_OPTIONS, SKIN_OPTIONS, SORT_OPTIONS, STYLE_OPTIONS, TYPE_OPTIONS,
-  byType, facetCount, filterProducts, isLiveType, parseShopQuery, priceLabel, productType, queryToString, shopHeading, sortProducts,
+  byType, facetCount, filterProducts, isLiveType, parseShopQuery, queryToString, shopHeading, sortProducts,
   type FilterKey, type ProductType, type ShopQuery,
 } from "@/lib/catalog";
-import { lookFor } from "@/lib/data/style";
 import { ProductCard, ProductCardSkeleton } from "./ProductCard";
 import { Breadcrumb } from "../ui/Breadcrumb";
-import { SmartImage } from "../ui/SmartImage";
 import { SplitText } from "../motion/SplitText";
 import { Reveal } from "../motion/Reveal";
 import { useLenis } from "../motion/SmoothScroll";
-import { ArrowRight, ChevronDown, CloseIcon, FilterIcon } from "../ui/Icons";
+import { ChevronDown, CloseIcon, FilterIcon } from "../ui/Icons";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const curtain = [0.76, 0, 0.24, 1] as const;
@@ -35,14 +31,9 @@ const GROUPS: { key: FilterKey; title: string; options: readonly { value: string
   ...(isLiveType("candles") ? [{ key: "style" as const, title: "Candle style", options: STYLE_OPTIONS }] : []),
 ];
 
-/** A campaign picture is set among the products after this many cards. */
-const FEATURE_AT = 4;
-
 function labelFor(key: FilterKey, value: string) {
   return GROUPS.find((g) => g.key === key)?.options.find((o) => o.value === value)?.label ?? value;
 }
-
-type Cell = { kind: "product" | "feature"; product: Product };
 
 export function ShopView() {
   const { products, ready } = useStore();
@@ -83,16 +74,6 @@ export function ShopView() {
   const status: "loading" | "error" | "ok" = !ready && products.length === 0 ? "loading" : products.length === 0 ? "error" : "ok";
 
   const crumbs = [{ label: "Home", href: "/" }, heading.crumb ? { label: "Shop", href: "/shop" } : { label: "Shop" }, ...(heading.crumb ? [{ label: heading.crumb }] : [])];
-
-  // One campaign picture among the cards, when the list holds a perfume that has one.
-  const cells = useMemo<Cell[]>(() => {
-    const out: Cell[] = list.map((p) => ({ kind: "product", product: p }));
-    if (!q.q && list.length >= 7) {
-      const f = list.find((x) => productType(x) === "perfume" && lookFor(x.slug).campaign);
-      if (f) out.splice(FEATURE_AT, 0, { kind: "feature", product: f });
-    }
-    return out;
-  }, [list, q.q]);
 
   const index = TYPE_OPTIONS.map((o) => ({ ...o, n: byType(products, o.value).length }));
 
@@ -138,9 +119,6 @@ export function ShopView() {
                 {index.map((o) => (
                   <IndexItem key={o.value} label={o.label} n={o.n} active={q.type.length === 1 && q.type[0] === o.value} onClick={() => showType(o.value)} />
                 ))}
-                <li className="ml-auto pb-4 pl-6">
-                  <a href="#hampers" className="link-lux !pb-1">Gift hampers <ArrowRight size={13} /></a>
-                </li>
               </ul>
             </nav>
           </Reveal>
@@ -266,30 +244,18 @@ export function ShopView() {
             ) : (
               <motion.ul layout className="relative grid grid-cols-2 gap-x-4 gap-y-14 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-7 lg:gap-y-20">
                 <AnimatePresence mode="popLayout" initial={false}>
-                  {cells.map((c, i) =>
-                    c.kind === "feature" ? (
-                      <motion.li
-                        key="feature"
-                        layout
-                        className="col-span-2"
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        transition={{ duration: 0.8, ease }}
-                      >
-                        <FeatureTile product={c.product} />
-                      </motion.li>
-                    ) : (
-                      <motion.li
-                        key={c.product.id}
-                        layout
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.8, ease, delay: Math.min(i, 8) * 0.04 }}
-                      >
-                        <ProductCard product={c.product} priority={i < 3} sizes="(max-width: 1024px) 50vw, 28vw" />
-                      </motion.li>
-                    ),
-                  )}
+                  {list.map((p, i) => (
+                    <motion.li
+                      key={p.id}
+                      layout
+                      initial={{ opacity: 0, y: 30 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.8, ease, delay: Math.min(i, 8) * 0.04 }}
+                    >
+                      <ProductCard product={p} priority={i < 3} sizes="(max-width: 1024px) 50vw, 28vw" />
+                    </motion.li>
+                  ))}
                 </AnimatePresence>
               </motion.ul>
             )}
@@ -354,53 +320,6 @@ function IndexItem({ label, n, active, onClick }: { label: string; n: number; ac
         />
       </button>
     </li>
-  );
-}
-
-/** A perfume's campaign picture set among the cards, beside its name and notes, on the bottle's own tint. */
-function FeatureTile({ product: p }: { product: Product }) {
-  const look = lookFor(p.slug);
-  const notes = [p.notes_top, p.notes_heart, p.notes_base].map((n) => n.join(", ")).filter(Boolean);
-  return (
-    <Link
-      href={`/product/${p.slug}`}
-     
-      aria-label={`${p.name}${p.family ? `, ${p.family}` : ""}, ${priceLabel(p)}`}
-      className="group grid h-full grid-cols-2 overflow-hidden"
-      style={{ backgroundColor: look.tint }}
-    >
-      <div className="relative min-h-[16rem] overflow-hidden sm:min-h-[24rem] lg:min-h-0">
-        <motion.div
-          className="absolute inset-0"
-          initial={{ scale: 1.14 }}
-          whileInView={{ scale: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 2, ease }}
-        >
-          <SmartImage
-            src={look.campaign!}
-            alt=""
-            sizes="(max-width: 1024px) 50vw, 30vw"
-            tone={look.tint}
-            className="h-full w-full"
-            imgClassName="transition-transform duration-[1600ms] ease-[var(--ease-lux)] group-hover:scale-[1.05]"
-          />
-        </motion.div>
-      </div>
-      <div className="flex flex-col justify-between gap-8 p-5 sm:p-8 xl:p-11">
-        <div>
-          <p className="eyebrow">{p.family ?? p.category}</p>
-          <p className="name-caps mt-5 text-[clamp(1.2rem,2.3vw,2.35rem)] leading-[1.06] transition-colors duration-500 group-hover:text-gold-deep">{p.name}</p>
-          {notes.length > 0 && (
-            <p className="mt-5 font-display text-[clamp(0.95rem,1.25vw,1.25rem)] italic leading-snug text-ink-soft">{notes.join(" · ")}</p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-end justify-between gap-3 border-t border-ink/15 pt-4">
-          <span className="text-[0.9rem] font-semibold tabular-nums text-ink">{priceLabel(p)}</span>
-          <span className="link-lux !pb-1">View <ArrowRight size={13} /></span>
-        </div>
-      </div>
-    </Link>
   );
 }
 

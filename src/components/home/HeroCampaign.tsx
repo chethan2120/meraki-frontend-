@@ -18,6 +18,7 @@ type SceneState = "on" | "under" | "off";
 
 /**
  * The homepage campaign: five scenes that cross-fade, each a photograph with its words beside it.
+ * Above it, one small line on the perfume oils (up to 36 hours on skin).
  * Plays on its own, and holds while the pointer or keyboard focus is on it, while it is off screen
  * and while the tab is hidden. Taking over (arrows, dots, a swipe) stops the slideshow, as does the
  * pause button; play starts it again. With reduced motion it starts paused.
@@ -93,8 +94,9 @@ export function HeroCampaign({ scenes }: { scenes: HeroScene[] }) {
   };
 
   return (
-    <section ref={ref} aria-roledescription="carousel" aria-label="Featured perfumes and gifts" className={s.hero}>
-      <h1 className="sr-only">Meraki Blends: eau de parfum, perfume minis and gift hampers</h1>
+    <>
+    <h1 className="sr-only">Meraki Blends: eau de parfum and perfume minis</h1>
+    <section ref={ref} aria-roledescription="carousel" aria-label="Featured perfumes" className={s.hero}>
       <div className={s.wrap}>
         <div
           className={clsx(s.stage, intro && s.intro)}
@@ -191,6 +193,7 @@ export function HeroCampaign({ scenes }: { scenes: HeroScene[] }) {
         </div>
       </div>
     </section>
+    </>
   );
 }
 
