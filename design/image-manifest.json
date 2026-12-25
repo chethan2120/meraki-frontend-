@@ -1,0 +1,516 @@
+{
+  "style": "Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image.",
+  "outDir": "public/images",
+  "items": [
+    {
+      "group": 1,
+      "file": "hero/midnight-saffron-desktop.png",
+      "size": "1536x1024",
+      "prompt": "Wide campaign image: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with deep saffron-amber perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in plum purple tied at the neck, standing on the right third of the frame on a travertine plinth, saffron threads spilling from a small brass dish, a few dark red rose petals and fresh raspberries arranged around it, a broad empty ivory area on the left for headline space. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "hero/midnight-saffron-phone.png",
+      "size": "1024x1536",
+      "prompt": "Tall campaign image: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with deep saffron-amber perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in plum purple tied at the neck, standing in the lower half of the frame on a travertine plinth, saffron threads spilling from a small brass dish, a few dark red rose petals and fresh raspberries arranged around it, empty ivory space in the upper third. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "hero/osm-desktop.png",
+      "size": "1536x1024",
+      "prompt": "Wide campaign image: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with rich amber perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in black tied at the neck, standing on the right third of the frame on a travertine plinth, cinnamon sticks, dried rose buds and a few dark agarwood chips arranged around it, a broad empty ivory area on the left for headline space. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "hero/osm-phone.png",
+      "size": "1024x1536",
+      "prompt": "Tall campaign image: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with rich amber perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in black tied at the neck, standing in the lower half of the frame on a travertine plinth, cinnamon sticks, dried rose buds and a few dark agarwood chips arranged around it, empty ivory space in the upper third. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "hero/scarlet-desktop.png",
+      "size": "1536x1024",
+      "prompt": "Wide campaign image: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with rose-gold perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in scarlet red tied at the neck, standing on the right third of the frame on a travertine plinth, a ripe pear, white jasmine flowers and a vanilla pod arranged around it, a broad empty ivory area on the left for headline space. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "hero/scarlet-phone.png",
+      "size": "1024x1536",
+      "prompt": "Tall campaign image: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with rose-gold perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in scarlet red tied at the neck, standing in the lower half of the frame on a travertine plinth, a ripe pear, white jasmine flowers and a vanilla pod arranged around it, empty ivory space in the upper third. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "hero/rydr-desktop.png",
+      "size": "1536x1024",
+      "prompt": "Wide campaign image: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with pale citrus-gold perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in ocean blue tied at the neck, standing on the right third of the frame on a travertine plinth, halved bergamot oranges and curls of pale sandalwood arranged around it, a broad empty ivory area on the left for headline space. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "hero/rydr-phone.png",
+      "size": "1024x1536",
+      "prompt": "Tall campaign image: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with pale citrus-gold perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in ocean blue tied at the neck, standing in the lower half of the frame on a travertine plinth, halved bergamot oranges and curls of pale sandalwood arranged around it, empty ivory space in the upper third. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "tiles/men.png",
+      "size": "1024x1536",
+      "prompt": "Three men's eau de parfum bottles of the kind described here: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with amber and smoky gold perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in navy, black and ocean blue tied at the neck; arranged on dark-veined cream marble with cedar wood, bergamot and black peppercorns. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "tiles/women.png",
+      "size": "1024x1536",
+      "prompt": "Three women's eau de parfum bottles: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with rose-gold and soft peach perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in blush pink, scarlet and lavender tied at the neck; arranged among soft pink peonies and jasmine on ivory linen. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "tiles/hampers.png",
+      "size": "1024x1536",
+      "prompt": "An open ivory gift box lined with tissue holding a perfume bottle with a ribbed gold cap, a wrapped handmade soap bar and a small candle, tied with a champagne satin ribbon. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "tiles/soaps.png",
+      "size": "1024x1536",
+      "prompt": "A neat stack of four colourful handmade soap bars (saffron yellow, rose pink, charcoal, lavender) on a travertine soap dish with a sprig of lavender and dried rose petals. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "tiles/candles.png",
+      "size": "1024x1536",
+      "prompt": "A lit scented candle in a ribbed glass jar beside a small brass urli bowl with a floating lotus candle and a few marigold petals, warm glow. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "tiles/minis.png",
+      "size": "1024x1536",
+      "prompt": "Six small 10 ml eau de parfum mini bottles with gold caps lined up in a cream gift box with fine gold pinstripes. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "editorial/atelier.png",
+      "size": "1536x1024",
+      "prompt": "An artisan perfumer's workbench: a woman's hands (face not shown) measuring perfume with a glass pipette into a small bottle, amber glass vials, paper blotter strips, dried flowers, brass tray. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "editorial/ingredients.png",
+      "size": "1536x1024",
+      "prompt": "Raw perfumery ingredients laid out from above on travertine: agarwood chips, damask rose petals, frankincense resin tears, saffron threads, halved citrus, vanilla pods, sandalwood shavings. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "editorial/women-craft.png",
+      "size": "1536x1024",
+      "prompt": "Several women's hands (faces not shown) working together at a long wooden table wrapping handmade soaps in paper and tying ribbons, warm daylight from a window. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "editorial/store.png",
+      "size": "1536x1024",
+      "prompt": "A bright, intimate boutique interior with ivory walls, warm oak shelves holding perfume bottles with gold caps, handmade soaps and candles, a marble counter with a brass tray of testers, sunlight. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "editorial/soaps-hero.png",
+      "size": "1536x1024",
+      "prompt": "A row of handmade soap bars in soft natural colours on travertine, water droplets, a linen towel, sprigs of lavender and a few saffron threads. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 1,
+      "file": "editorial/candles-hero.png",
+      "size": "1536x1024",
+      "prompt": "Several lit scented candles in glass jars, a ceramic boat candle and earthen diyas on an ivory linen table, warm golden evening glow, soft bokeh. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "hampers/meraki-box.png",
+      "size": "1024x1536",
+      "prompt": "A cream gift box with a gold-pinstriped lid set aside, holding a perfume bottle with a ribbed gold cap, two handmade soap bars and two small candles nestled in shredded tissue. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "hampers/wooden-tray.png",
+      "size": "1024x1536",
+      "prompt": "A wooden gift tray holding several small scented candles, a handmade soap bar and a single long-stemmed red rose, wrapped in clear film with a satin bow. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "hampers/duo-box.png",
+      "size": "1024x1536",
+      "prompt": "A gift box with two eau de parfum bottles (one with a scarlet bow, one with a plum bow), a heart-shaped handmade soap and a small rose-shaped candle in crinkle paper. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "hampers/duo-card.png",
+      "size": "1024x1536",
+      "prompt": "A gift box with two eau de parfum bottles (one with a black bow, one with a royal blue bow) and a small blank folded greeting card, champagne ribbon. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "hampers/navy-case.png",
+      "size": "1024x1536",
+      "prompt": "An open navy-blue gift case with a cream satin interior holding a perfume bottle with a ribbed gold cap, handmade soaps and candles. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "families/floral.png",
+      "size": "1024x1536",
+      "prompt": "Soft pink peonies, damask rose petals, white jasmine and an orchid bloom, arranged as an elegant still life. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "families/fresh-citrus.png",
+      "size": "1024x1536",
+      "prompt": "Halved grapefruit, bergamot and lime with neroli blossoms and mint leaves, arranged as an elegant still life. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "families/gourmand.png",
+      "size": "1024x1536",
+      "prompt": "Vanilla pods, a drizzle of caramel, roasted chestnuts and cardamom pods, arranged as an elegant still life. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "families/oud-amber.png",
+      "size": "1024x1536",
+      "prompt": "Dark agarwood chips, amber resin pieces and dried rose in a brass dish, arranged as an elegant still life. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "families/spicy-resinous.png",
+      "size": "1024x1536",
+      "prompt": "Saffron threads, black peppercorns, frankincense tears and cedar shavings, arranged as an elegant still life. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/dvyn.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with pale peach perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in coral tied at the neck, centred on a travertine block, with fresh peach slices and small white blossoms in bright summer light placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/intenza.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with soft amber perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in lavender tied at the neck, centred on a travertine block, with lavender sprigs and a white orchid placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/royale.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with rosy gold perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in royal blue tied at the neck, centred on a travertine block, with pink peony petals and a small gold tray placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/velvett.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with warm caramel perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in burgundy velvet tied at the neck, centred on a travertine block, with roasted chestnuts, green cardamom pods and clary sage placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/bliss.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with pale honey perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in blush pink tied at the neck, centred on a travertine block, with vanilla pods, jasmine flowers and a small dish of caramel placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/scarlet.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with rose-gold perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in scarlet red tied at the neck, centred on a travertine block, with a ripe pear, jasmine flowers and red rose petals placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/rydr.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with pale citrus-gold perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in ocean blue tied at the neck, centred on a travertine block, with halved bergamot oranges and sandalwood shavings placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/voyage.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with pale green-gold perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in teal tied at the neck, centred on a travertine block, with lime wedges, a white flower and pale driftwood placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/osm.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with rich amber perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in black tied at the neck, centred on a travertine block, with cinnamon sticks, dried rose buds and dark agarwood chips placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/desire.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with pale gold perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in ivory white tied at the neck, centred on a travertine block, with halved pink grapefruit and neroli blossoms placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/savage.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with smoky clear grey perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in navy tied at the neck, centred on a travertine block, with black peppercorns, bergamot and cedar wood blocks placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 2,
+      "file": "products/midnight-saffron.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a single 50 ml square-shouldered clear glass eau de parfum bottle filled with deep saffron-amber perfume, with a blank cream label carrying fine vertical gold pinstripes (no lettering), a ribbed polished gold cap, and a small satin bow in plum purple tied at the neck, centred on a travertine block, with saffron threads, a red rose and raspberries placed sparingly around the base. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/minis-pack-4.png",
+      "size": "1024x1536",
+      "prompt": "Exactly four 10 ml eau de parfum mini bottles with ribbed gold caps and blank cream pinstriped labels standing in a slim cream gift box with a gold-pinstriped lid. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/minis-pack-6.png",
+      "size": "1024x1536",
+      "prompt": "Exactly six 10 ml eau de parfum mini bottles with ribbed gold caps and blank cream pinstriped labels standing in two rows in a cream gift box with a gold-pinstriped lid. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/minis-pack-12.png",
+      "size": "1024x1536",
+      "prompt": "Exactly twelve 10 ml eau de parfum mini bottles with ribbed gold caps and blank cream pinstriped labels arranged in three rows of four in a cream gift box with a gold-pinstriped lid. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/mini-single.png",
+      "size": "1024x1536",
+      "prompt": "Exactly one 10 ml eau de parfum mini bottle with ribbed gold caps and blank cream pinstriped labels standing on a small travertine block. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/tan-zero.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: golden turmeric-yellow bar flecked with saffron threads, with a cut aloe vera leaf beside it, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/violet-calm.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: pale lavender bar with dried lavender buds on top, lavender sprigs beside it, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/swarna-bar.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: rich golden bar with shimmering gold flecks, beside sandalwood sticks and saffron threads, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/kesar-glow.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: creamy saffron-tinted milk bar, beside a small brass bowl of milk and saffron threads, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/ubtan-bar.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: earthy yellow bar with visible herb flecks, beside a small bowl of gram flour and turmeric, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/rose-royale.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: soft pink bar with embedded rose petals, beside fresh pink rose petals, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/melon-x.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: layered watermelon-pink and green bar, beside a fresh watermelon wedge, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/marine-cool.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: translucent aqua-blue bar, beside coarse sea salt and mint leaves, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/blush-bar.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: soft blush pink bar topped with tiny dried flower petals, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/skin-detox.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: charcoal-grey bar with a swirl of pale clay, beside a dish of grey clay powder, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/black-elixir.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: deep black activated charcoal bar, beside tea tree leaves, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/mocha-roast.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: coffee-brown bar speckled with coffee grounds, beside coffee beans and cocoa nibs, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/alsi-bar.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: warm beige bar dotted with flax seeds, beside a small bowl of flax seeds and rice, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/loofa-orange.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: bright orange bar with an embedded slice of natural loofah, beside dried orange peel, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/teddy-bear-baby-soap.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: exactly one soft cream teddy-bear shaped baby soap, beside a halved coconut and a dab of shea butter, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/mud-mulethi.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of a single 100 g rectangular handmade soap bar: earthy terracotta multani mitti bar, beside mulethi root sticks, rose petals and sandalwood powder, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 3,
+      "file": "products/soap-pack-4.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph of exactly four assorted handmade soap bars (saffron yellow, rose pink, charcoal and lavender) stacked and tied with jute twine, on a cream travertine surface. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/lotus-serenity.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: one small white ceramic boat-shaped candle vessel filled with blush wax, a pink lotus flower beside it, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/lotus-lagoon.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: one small pale-blue ceramic boat-shaped candle vessel filled with ivory wax, a water lily beside it, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/ocean-whisper.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: one small sea-blue ceramic boat-shaped candle vessel filled with white wax, small seashells beside it, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/blush-elegance.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: one small blush-pink ceramic boat-shaped candle vessel filled with pink wax, a Bulgarian rose beside it, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/lavender-dream.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: one small lavender ceramic boat-shaped candle vessel filled with lilac wax, lavender sprigs beside it, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/single-daizy-bouquet.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly one single daisy-shaped wax flower candle on a stem, wrapped in a cone of kraft paper with a ribbon, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/daizy-bouquet-pack-3.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly three daisy-shaped wax flower candles on stems, gathered as a small bouquet in kraft paper with a ribbon, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/heart-diya-pack-2.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly two heart-shaped decorative diya candles in blush wax, side by side, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/heart-diya-pack-4.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly four heart-shaped decorative diya candles in blush and ivory wax, arranged in a row, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/tea-light-set-10.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly ten white tea light candles in silver cups, arranged in two neat rows of five, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/daisy-floaters.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: white daisy-shaped floating candles drifting on water in a shallow glass bowl, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/tin-jar-candles.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly one scented candle in a small brushed champagne-gold tin with its lid leaning beside it, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/shell-candle-pack-2.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly two scallop-seashell candles filled with ivory wax, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/shell-candle.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly one scallop-seashell candle filled with ivory wax, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/earthen-diya-set-6.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly six handcrafted earthen clay diyas filled with saffron-coloured wax, arranged in a gentle arc with marigold petals, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/glass-jar-candle.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly one scented candle in a heavy amber glass jar with a gold lid beside it, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/coconut-shell-candle.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly one candle poured into half a polished coconut shell, a tiare flower beside it, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/urli-35.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly one small 3.5 inch handcrafted urli bowl candle in ivory ceramic with a lotus-shaped wax centre, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/urli-45.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly one medium 4.5 inch handcrafted urli bowl candle in ivory ceramic with a lotus-shaped wax centre and a gold rim, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/urli-55.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly one larger 5.5 inch handcrafted urli bowl candle in ivory ceramic with a lotus-shaped wax centre, gold rim and scattered petals, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/flower-bouquet-candle.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: a luxury bouquet of peony and rose shaped wax flower candles in blush and ivory, wrapped in cream paper with a satin ribbon, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    },
+    {
+      "group": 4,
+      "file": "products/urli-round-candle.png",
+      "size": "1024x1536",
+      "prompt": "Product photograph: exactly one round handcrafted brass-rimmed urli candle with white lotus wax flowers floating inside, on an ivory linen and travertine surface, the candle softly lit with a small warm flame where it has a wick. Premium editorial still-life photography for a luxury Indian perfume house. Light, airy palette: warm ivory, champagne, soft blush and pale sand, with delicate gold accents. Soft diffused natural daylight, gentle long shadows, cream travertine stone and ivory linen surfaces. Shallow depth of field, crisp detail, photorealistic, calm and minimal composition with generous negative space. Absolutely no text, letters, numbers, logos or watermarks anywhere in the image."
+    }
+  ]
+}

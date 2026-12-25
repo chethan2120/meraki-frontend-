@@ -1,0 +1,289 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import clsx from "clsx";
+import { useStore } from "@/lib/store";
+import { linksToLiveType } from "@/lib/catalog";
+import { Logo } from "../ui/Logo";
+import { BagIcon, ChevronDown, HeartIcon, MenuIcon, SearchIcon, UserIcon, ArrowRight } from "../ui/Icons";
+import { SmartImage } from "../ui/SmartImage";
+
+export const shopLinks = [
+  { label: "For him", href: "/shop?collection=men" },
+  { label: "For her", href: "/shop?collection=women" },
+  { label: "Minis", href: "/shop?type=minis" },
+  { label: "Soaps", href: "/shop?type=soaps" },
+  { label: "Candles", href: "/shop?type=candles" },
+].filter((l) => linksToLiveType(l.href)); // soaps and candles are off the website for now
+
+export const mainNav = [
+  { label: "Home", href: "/" },
+  { label: "Shop all", href: "/shop", children: shopLinks },
+  { label: "Why Meraki", href: "/why-miraki" },
+  { label: "Gift hampers", href: "/shop#hampers" },
+  { label: "Our story", href: "/story" },
+  { label: "Visit us", href: "/locations" },
+];
+
+/** The six links either side of the mark: four on the left, so "Gift hampers" sits beside
+ *  "Why Meraki", and two on the right, before the icons. */
+const navLeft = mainNav.slice(0, 4);
+const navRight = mainNav.slice(4);
+
+const megaCards = [
+  { label: "Perfume for him", href: "/shop?collection=men", img: "/images/editorial/midnight-saffron.webp" },
+  { label: "Perfume for her", href: "/shop?collection=women", img: "/images/editorial/scarlet.webp" },
+  { label: "Gift hampers", href: "/shop#hampers", img: "/images/hampers/osm-royale-box.webp" },
+];
+
+/**
+ * A masthead: the gold mark centred between two rows of small-caps links, in the manner of a
+ * fashion house. It condenses as the page scrolls (the mark eases smaller; the bar's height never
+ * changes), steps aside while reading downward, and returns on the way back up.
+ *
+ * The shop menu opens on hover, or from the small arrow button beside "Shop all" (keyboard:
+ * Enter or Space opens it and moves into it; Escape closes it and returns to the button; leaving
+ * the header closes it).
+ */
+export function Header() {
+  const { wishlist, setSearchOpen, setMenuOpen, account } = useStore();
+  const pathname = usePathname();
+  const { scrollY } = useScroll();
+  const reduce = useReducedMotion();
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [mega, setMega] = useState(false);
+  const [viaKeys, setViaKeys] = useState(false);
+  const last = useRef(0);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useMotionValueEvent(scrollY, "change", (y) => {
+    setScrolled(y > 40);
+    const down = y > last.current;
+    if (Math.abs(y - last.current) > 4) setHidden(down && y > 520 && !mega);
+    last.current = y;
+  });
+
+  useEffect(() => setMega(false), [pathname]);
+
+  // opened from the keyboard: step into the panel once it is there
+  useEffect(() => {
+    if (!mega || !viaKeys) return;
+    const t = setTimeout(() => panelRef.current?.querySelector<HTMLAnchorElement>("a")?.focus(), 40);
+    return () => clearTimeout(t);
+  }, [mega, viaKeys]);
+
+  // Escape closes the panel and hands focus back to its button
+  useEffect(() => {
+    if (!mega) { setViaKeys(false); return; }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMega(false);
+      toggleRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mega]);
+
+  const openMega = () => { clearTimeout(closeTimer.current); setMega(true); };
+  const closeMega = () => { closeTimer.current = setTimeout(() => setMega(false), 160); };
+  const toggleMega = (e: React.MouseEvent) => {
+    clearTimeout(closeTimer.current);
+    setViaKeys(e.detail === 0); // a click made with Enter or Space carries no pointer detail
+    setMega((m) => !m);
+  };
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href.split(/[?#]/)[0]) && href !== "/shop#hampers");
+
+  return (
+    <motion.header
+      className="sticky top-0 z-40"
+      animate={{ y: hidden ? "-100%" : "0%" }}
+      transition={{ duration: reduce ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
+      onBlur={(e) => {
+        if (mega && !e.currentTarget.contains(e.relatedTarget as Node | null)) setMega(false);
+      }}
+    >
+      <div
+        className={clsx(
+          "relative border-b transition-[background-color,border-color,box-shadow] duration-500",
+          scrolled || mega ? "border-line bg-paper/[0.94] backdrop-blur-xl" : "border-transparent bg-paper",
+          // the soft shadow only while the bar is on screen, so none shows above the page when it steps aside
+          (scrolled || mega) && !hidden && "shadow-[0_12px_32px_-24px_rgb(42_27_20/0.45)]",
+        )}
+      >
+        {/* one row: four links · the mark · two links and the icons (search beside the wishlist).
+            The row keeps its height when the page scrolls (only the mark eases smaller),
+            so nothing below it ever jumps. */}
+        <div className="mx-auto grid h-[76px] w-full max-w-[2400px] grid-cols-[1fr_auto_1fr] items-center px-4 lg:px-[calc(var(--gutter)*0.4+0.5rem)] xl:h-[100px]">
+          <div className="flex min-w-0 items-center justify-between gap-4">
+            <div className="flex items-center">
+              <button onClick={() => setMenuOpen(true)} className="-ml-2.5 grid h-11 w-11 place-items-center text-ink xl:hidden" aria-label="Open menu">
+                <MenuIcon size={25} />
+              </button>
+            </div>
+            <NavList items={navLeft} className="pr-[clamp(1.5rem,3vw,3.5rem)]" isActive={isActive} mega={mega} openMega={openMega} closeMega={closeMega} toggleMega={toggleMega} toggleRef={toggleRef} />
+          </div>
+
+          <Logo
+            priority
+            className={clsx(
+              "h-[60px] origin-center transition-transform duration-700 ease-[var(--ease-lux)] xl:h-[84px]",
+              scrolled ? "scale-[0.8]" : "scale-100",
+            )}
+          />
+
+          <div className="flex min-w-0 items-center justify-between gap-4">
+            <NavList items={navRight} className="pl-[clamp(1.5rem,3vw,3.5rem)]" isActive={isActive} mega={mega} openMega={openMega} closeMega={closeMega} toggleMega={toggleMega} toggleRef={toggleRef} />
+            <div className="ml-auto flex items-center justify-end gap-0.5 sm:gap-1">
+              <IconBtn label="Search" onClick={() => setSearchOpen(true)}><SearchIcon /></IconBtn>
+              <IconBtn label={`Wishlist, ${wishlist.length} saved`} href="/account#account-wishlist" className="hidden sm:grid">
+                <HeartIcon />
+                <AnimatePresence>
+                  {wishlist.length > 0 && (
+                    <motion.span
+                      key={wishlist.length}
+                      initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
+                      className="absolute right-0.5 top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-burgundy px-1 text-[0.58rem] font-bold leading-none text-paper xl:right-1 xl:top-1.5"
+                    >
+                      {wishlist.length}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </IconBtn>
+              <IconBtn label="My orders" href="/account#account-orders"><BagIcon /></IconBtn>
+              <IconBtn label={account ? "My account" : "Sign in"} href={account ? "/account" : "/account/login"} className="-mr-2.5 hidden md:grid"><UserIcon /></IconBtn>
+            </div>
+          </div>
+        </div>
+
+        {/* a light veil over the page while the shop panel is open; a click on it closes the panel */}
+        <AnimatePresence>
+          {mega && (
+            <motion.div
+              key="veil"
+              aria-hidden
+              onClick={() => setMega(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduce ? 0 : 0.45 }}
+              className="absolute inset-x-0 top-full hidden h-[100svh] bg-ink/[0.10] xl:block"
+            />
+          )}
+        </AnimatePresence>
+
+        {/* the shop panel */}
+        <AnimatePresence>
+          {mega && (
+            <motion.div
+              ref={panelRef}
+              id="shop-menu"
+              role="region"
+              aria-label="Shop all"
+              onMouseEnter={openMega}
+              onMouseLeave={closeMega}
+              initial={{ clipPath: "inset(0 0 100% 0)" }}
+              animate={{ clipPath: "inset(0 0 0% 0)" }}
+              exit={{ clipPath: "inset(0 0 100% 0)" }}
+              transition={{ duration: reduce ? 0 : 0.55, ease: [0.76, 0, 0.24, 1] }}
+              className="absolute inset-x-0 top-full hidden border-b border-line bg-paper xl:block"
+            >
+              <div className="container-lux grid grid-cols-12 gap-10 py-12">
+                <div className="col-span-4 border-r border-line pr-10">
+                  <p className="eyebrow mb-7">Shop all</p>
+                  <ul>
+                    {shopLinks.map((l, i) => (
+                      <motion.li key={l.href} initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.04, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
+                        <Link href={l.href} className="group flex items-center justify-between border-b border-line/70 py-3">
+                          <span className="font-display text-[1.75rem] leading-tight text-ink transition-[color,transform] duration-500 group-hover:translate-x-2 group-hover:text-burgundy group-focus-visible:translate-x-2 group-focus-visible:text-burgundy">{l.label}</span>
+                          <ArrowRight size={16} className="-translate-x-3 text-gold opacity-0 transition-all duration-500 group-hover:translate-x-0 group-hover:opacity-100" />
+                        </Link>
+                      </motion.li>
+                    ))}
+                  </ul>
+                  <Link href="/shop" className="link-lux mt-9">Shop everything <ArrowRight size={14} /></Link>
+                </div>
+                <div className="col-span-8 grid grid-cols-3 gap-6">
+                  {megaCards.map((t, i) => (
+                    <motion.div key={t.href} initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14 + i * 0.06, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
+                      <Link href={t.href} className="group block">
+                        <SmartImage src={t.img} alt={t.label} sizes="300px" className="aspect-[4/5]" imgClassName="transition-transform duration-[1600ms] group-hover:scale-[1.06]" />
+                        <p className="mt-4 flex items-center justify-between text-[0.66rem] font-semibold uppercase tracking-[0.24em] text-ink">
+                          {t.label}
+                          <ArrowRight size={14} className="text-gold transition-transform duration-500 group-hover:translate-x-1" />
+                        </p>
+                      </Link>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      <style>{`
+        .nav-link{position:relative;display:inline-flex;white-space:nowrap;padding:.75rem 0;font-size:.74rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--color-ink-soft);transition:color .5s var(--ease-lux)}
+        @media (min-width:1536px){.nav-link{font-size:.8rem;letter-spacing:.22em}}
+        @media (min-width:1800px){.nav-link{font-size:.86rem}}
+        .nav-link:hover,.nav-link.is-active{color:var(--color-ink)}
+        .nav-link::after{content:"";position:absolute;left:50%;right:50%;bottom:.4rem;height:1px;background:var(--color-gold);transition:left .6s var(--ease-lux),right .6s var(--ease-lux)}
+        .nav-link:hover::after,.nav-link:focus-visible::after,.nav-link.is-active::after{left:0;right:0}
+        .nav-link:focus-visible{outline:none;color:var(--color-ink)}
+      `}</style>
+    </motion.header>
+  );
+}
+
+function NavList({
+  items, className, isActive, mega, openMega, closeMega, toggleMega, toggleRef,
+}: {
+  items: typeof mainNav; className?: string; isActive: (href: string) => boolean; mega: boolean; openMega: () => void; closeMega: () => void;
+  toggleMega: (e: React.MouseEvent) => void; toggleRef: React.RefObject<HTMLButtonElement | null>;
+}) {
+  return (
+    <nav aria-label={items[0]?.href === "/" ? "Main" : "More"} className={clsx("hidden xl:block", className)}>
+      <ul className="flex items-center gap-6 2xl:gap-10 min-[1800px]:gap-12">
+        {items.map((item) =>
+          "children" in item && item.children ? (
+            <li key={item.label} onMouseEnter={openMega} onMouseLeave={closeMega} className="relative flex items-center">
+              <Link href={item.href} className={clsx("nav-link", isActive(item.href) && "is-active")}>{item.label}</Link>
+              <button
+                ref={toggleRef}
+                type="button"
+                onClick={toggleMega}
+                aria-expanded={mega}
+                aria-controls="shop-menu"
+                aria-label={mega ? "Close the shop menu" : "Open the shop menu"}
+                className="-mr-1.5 ml-0.5 grid h-9 w-7 place-items-center text-ink-soft transition-colors duration-500 hover:text-ink"
+              >
+                <ChevronDown size={14} className={clsx("transition-transform duration-500", mega && "rotate-180")} />
+              </button>
+            </li>
+          ) : (
+            <li key={item.label}>
+              <Link href={item.href} className={clsx("nav-link", isActive(item.href) && "is-active")}>{item.label}</Link>
+            </li>
+          ),
+        )}
+      </ul>
+    </nav>
+  );
+}
+
+function IconBtn({ children, label, href, onClick, className }: { children: React.ReactNode; label: string; href?: string; onClick?: () => void; className?: string }) {
+  const cls = clsx(
+    "relative grid h-11 w-11 place-items-center text-ink transition-colors duration-500 hover:text-gold-deep xl:h-12 xl:w-12",
+    "[&>svg]:h-[22px] [&>svg]:w-[22px] xl:[&>svg]:h-[25px] xl:[&>svg]:w-[25px]",
+    className,
+  );
+  return href ? (
+    <Link href={href} aria-label={label} className={cls}>{children}</Link>
+  ) : (
+    <button onClick={onClick} aria-label={label} className={cls}>{children}</button>
+  );
+}

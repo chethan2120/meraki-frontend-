@@ -1,0 +1,335 @@
+import type { Product, SizeOption } from "./types";
+
+/* ------------------------------------------------------------------ */
+/* Classification                                                      */
+/* ------------------------------------------------------------------ */
+
+export type ProductType = "perfume" | "minis" | "soaps" | "candles";
+
+export function productType(p: Product): ProductType {
+  if (p.shop_line === "soaps") return "soaps";
+  if (p.shop_line === "candles") return "candles";
+  if ((p.size_ml ?? 0) <= 10 || /mini/i.test(p.name)) return "minis";
+  return "perfume";
+}
+
+const ALL_TYPE_OPTIONS: { value: ProductType; label: string }[] = [
+  { value: "perfume", label: "Perfumes" },
+  { value: "minis", label: "Minis" },
+  { value: "soaps", label: "Soaps" },
+  { value: "candles", label: "Candles" },
+];
+
+/**
+ * The product lines on sale on the website. The client has taken soaps and candles off the site
+ * (December 2026). Their products stay in the catalogue data: adding a line back to this list
+ * shows it again in the shop and its filters, search, the menus and footer, the home page, the
+ * collections and Why Meraki pages, /soaps, the product pages and the chat.
+ */
+export const LIVE_TYPES: readonly ProductType[] = ["perfume", "minis"];
+export const isLiveType = (t: ProductType) => LIVE_TYPES.includes(t);
+export const isLiveProduct = (p: Product) => isLiveType(productType(p));
+/** False for a link to a shop line that is off the website, such as /shop?type=soaps. */
+export function linksToLiveType(href: string): boolean {
+  const t = /[?&]type=([a-z]+)/.exec(href)?.[1];
+  return !t || !ALL_TYPE_OPTIONS.some((o) => o.value === t) || isLiveType(t as ProductType);
+}
+
+export const TYPE_OPTIONS = ALL_TYPE_OPTIONS.filter((o) => isLiveType(o.value));
+
+export const FOR_OPTIONS = [
+  { value: "men", label: "For him" },
+  { value: "women", label: "For her" },
+  { value: "unisex", label: "Unisex" },
+] as const;
+
+export const PRICE_OPTIONS = [
+  { value: "under-300", label: "Under ₹300", min: 0, max: 299 },
+  { value: "300-599", label: "₹300 to ₹599", min: 300, max: 599 },
+  { value: "600-899", label: "₹600 to ₹899", min: 600, max: 899 },
+  { value: "900-plus", label: "₹900 and above", min: 900, max: Infinity },
+] as const;
+
+export const FAMILY_OPTIONS = [
+  { value: "floral", label: "Floral" },
+  { value: "fresh-citrus", label: "Fresh & Citrus" },
+  { value: "gourmand", label: "Gourmand" },
+  { value: "oud-amber", label: "Oud & Amber" },
+  { value: "spicy-resinous", label: "Spicy & Resinous" },
+] as const;
+
+export const SKIN_OPTIONS = [
+  { value: "all-skin-types", label: "All skin types" },
+  { value: "oily-skin", label: "Oily skin" },
+  { value: "dry-skin", label: "Dry skin" },
+  { value: "body-face", label: "Body & face" },
+  { value: "sensitive-skin", label: "Sensitive skin" },
+] as const;
+
+export const STYLE_OPTIONS = [
+  { value: "boat", label: "Boat candles" },
+  { value: "bouquet", label: "Bouquets" },
+  { value: "diya", label: "Diyas" },
+  { value: "urli", label: "Urlis" },
+  { value: "shell", label: "Shell candles" },
+  { value: "jar", label: "Jar candles" },
+  { value: "floating", label: "Floating candles" },
+  { value: "tea-light", label: "Tea lights" },
+  { value: "other", label: "Other candles" },
+] as const;
+
+export const SORT_OPTIONS = [
+  { value: "featured", label: "Featured" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+  { value: "newest", label: "Newest first" },
+  { value: "name", label: "Name: A to Z" },
+] as const;
+
+export const slugify = (s: string) =>
+  s.toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export const familySlug = (p: Product) => (productType(p) === "perfume" ? slugify(p.category) : null);
+export const skinSlug = (p: Product) => (productType(p) === "soaps" && p.concentration ? slugify(p.concentration) : null);
+
+export function candleStyle(p: Product): string | null {
+  if (productType(p) !== "candles") return null;
+  const c = p.category.toLowerCase();
+  if (c.includes("boat")) return "boat";
+  if (c.includes("bouquet")) return "bouquet";
+  if (c.includes("diya")) return "diya";
+  if (c.includes("urli")) return "urli";
+  if (c.includes("coconut")) return "other";
+  if (c.includes("shell")) return "shell";
+  if (c.includes("jar")) return "jar";
+  if (c.includes("floating")) return "floating";
+  if (c.includes("tea light")) return "tea-light";
+  return "other";
+}
+
+/* ------------------------------------------------------------------ */
+/* Display helpers                                                     */
+/* ------------------------------------------------------------------ */
+
+const inr = new Intl.NumberFormat("en-IN");
+export const formatPrice = (n: number) => `₹${inr.format(Math.round(n))}`;
+
+export const displayName = (p: Product) => (p.pack_label ? `${p.name} (${p.pack_label})` : p.name);
+
+export const toTitle = (s: string) =>
+  s.length > 3 && s === s.toUpperCase()
+    ? s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())
+    : s;
+
+export function optionLabel(o: SizeOption, unit: Product["size_unit"]): string {
+  if (o.flower_count) return `${o.flower_count} flowers`;
+  if (o.size_tier) return o.size_tier[0].toUpperCase() + o.size_tier.slice(1);
+  if (o.ml) return `${o.ml} ${unit === "gm" ? "g" : "ml"}`;
+  return "";
+}
+
+export function sizeLabel(p: Product): string | null {
+  const t = productType(p);
+  if (t === "minis") {
+    const n = p.pack_label?.match(/(\d+)/)?.[1];
+    return n ? `${n} × 10 ml` : "10 ml";
+  }
+  if (p.size_options.length > 1) return `${p.size_options.length} sizes`;
+  if (p.flower_count) return `${p.flower_count} flowers`;
+  if (p.size_tier) return p.size_tier;
+  // Weights of 1 g are an admin data error (brief, part 6) and are not shown.
+  if (p.size_ml && !(p.size_unit === "gm" && p.size_ml <= 1)) return `${p.size_ml} ${p.size_unit === "gm" ? "g" : "ml"}`;
+  return null;
+}
+
+export const minPrice = (p: Product) =>
+  p.size_options.length ? Math.min(...p.size_options.map((o) => o.price_aed)) : p.price_aed;
+
+export const hasSizes = (p: Product) => p.size_options.length > 1;
+
+export const priceLabel = (p: Product) => (hasSizes(p) ? `From ${formatPrice(minPrice(p))}` : formatPrice(p.price_aed));
+
+/** Parses "Vibe: A • B Best For: X • Y". */
+export function parseShort(p: Product): { vibe: string[]; bestFor: string[] } | null {
+  const m = p.short_description.match(/Vibe:\s*(.*?)\s*Best For:\s*(.*)$/i);
+  if (!m) return null;
+  const split = (s: string) => s.split("•").map((x) => x.trim()).filter(Boolean);
+  return { vibe: split(m[1]), bestFor: split(m[2]) };
+}
+
+/* ------------------------------------------------------------------ */
+/* Filtering                                                           */
+/* ------------------------------------------------------------------ */
+
+export interface ShopQuery {
+  type: ProductType[];
+  collection: string[];
+  family: string[];
+  skin: string[];
+  style: string[];
+  price: string[];
+  sort: string;
+  q: string;
+}
+
+export const FILTER_KEYS = ["type", "collection", "family", "skin", "style", "price"] as const;
+export type FilterKey = (typeof FILTER_KEYS)[number];
+
+type Params = URLSearchParams | Record<string, string | string[] | undefined>;
+
+function read(params: Params, key: string): string[] {
+  const raw = params instanceof URLSearchParams ? params.getAll(key) : ([] as string[]).concat(params[key] ?? []);
+  return raw.flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
+}
+
+export function parseShopQuery(params: Params): ShopQuery {
+  let type = read(params, "type").map((t) => (t === "perfumes" || t === "fragrances" ? "perfume" : t)) as ProductType[];
+  // Legacy: ?line=soaps | candles | fragrances
+  for (const l of read(params, "line")) {
+    const mapped = l === "fragrances" ? "perfume" : (l as ProductType);
+    if (!type.includes(mapped)) type.push(mapped);
+  }
+  type = type.filter((t) => TYPE_OPTIONS.some((o) => o.value === t)); // a line off the website (?type=soaps) opens the whole shop
+  return {
+    type,
+    collection: read(params, "collection"),
+    family: read(params, "family"),
+    skin: isLiveType("soaps") ? read(params, "skin") : [],
+    style: isLiveType("candles") ? read(params, "style") : [],
+    price: read(params, "price"),
+    sort: read(params, "sort")[0] ?? "featured",
+    q: read(params, "q").join(" "),
+  };
+}
+
+export function queryToString(q: ShopQuery): string {
+  const sp = new URLSearchParams();
+  for (const k of FILTER_KEYS) if (q[k].length) sp.set(k, q[k].join(","));
+  if (q.sort && q.sort !== "featured") sp.set("sort", q.sort);
+  if (q.q) sp.set("q", q.q);
+  const s = sp.toString();
+  return s ? `?${s}` : "";
+}
+
+function matchesSearch(p: Product, q: string): boolean {
+  const hay = [p.name, p.pack_label, p.category, p.family, p.short_description, p.description, ...p.notes_top, ...p.notes_heart, ...p.notes_base, productType(p) === "minis" ? "minis mini" : "", productType(p) === "soaps" ? "soap soaps" : "", productType(p) === "candles" ? "candle candles" : "", productType(p) === "perfume" ? "perfume" : ""]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w.replace(/s$/, "")));
+}
+
+/** Tests a product against one filter group. */
+function passes(p: Product, key: FilterKey, values: string[]): boolean {
+  if (!values.length) return true;
+  switch (key) {
+    case "type": return values.includes(productType(p));
+    case "collection": return !!p.collection && values.includes(p.collection);
+    case "family": return values.includes(familySlug(p) ?? "");
+    case "skin": return values.includes(skinSlug(p) ?? "");
+    case "style": return values.includes(candleStyle(p) ?? "");
+    case "price": {
+      const price = minPrice(p);
+      return PRICE_OPTIONS.some((o) => values.includes(o.value) && price >= o.min && price <= o.max);
+    }
+  }
+}
+
+export function filterProducts(all: Product[], q: ShopQuery, except?: FilterKey): Product[] {
+  return all.filter((p) => {
+    for (const k of FILTER_KEYS) if (k !== except && !passes(p, k, q[k])) return false;
+    return q.q ? matchesSearch(p, q.q) : true;
+  });
+}
+
+/** Count for each option, honouring every other active filter group (faceted counts). */
+export function facetCount(all: Product[], q: ShopQuery, key: FilterKey, value: string): number {
+  return filterProducts(all, q, key).filter((p) => passes(p, key, [value])).length;
+}
+
+const typeOrder: Record<ProductType, number> = { perfume: 0, minis: 1, soaps: 2, candles: 3 };
+
+export function sortProducts(list: Product[], sort: string): Product[] {
+  const out = [...list];
+  switch (sort) {
+    case "price-asc": return out.sort((a, b) => minPrice(a) - minPrice(b));
+    case "price-desc": return out.sort((a, b) => minPrice(b) - minPrice(a));
+    case "newest": return out.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    case "name": return out.sort((a, b) => displayName(a).localeCompare(displayName(b)));
+    default:
+      return out.sort((a, b) =>
+        typeOrder[productType(a)] - typeOrder[productType(b)] ||
+        Number(b.featured_signature) - Number(a.featured_signature) ||
+        Number(b.featured_soaps || b.featured_candles) - Number(a.featured_soaps || a.featured_candles));
+  }
+}
+
+export function searchProducts(all: Product[], q: string): Product[] {
+  if (!q.trim()) return [];
+  return sortProducts(all.filter((p) => matchesSearch(p, q.trim())), "featured");
+}
+
+/* ------------------------------------------------------------------ */
+/* Shop title & intro (brief 3.2 table)                                */
+/* ------------------------------------------------------------------ */
+
+export function shopHeading(q: ShopQuery): { title: string; intro: string | null; crumb: string | null } {
+  if (q.q) return { title: `Results for “${q.q}”`, intro: null, crumb: `Search` };
+  const only = (k: FilterKey) => FILTER_KEYS.every((x) => x === k || q[x].length === 0) && q[k].length === 1;
+  const t = q.type.length === 1 ? q.type[0] : null;
+  const othersEmpty = (...keys: FilterKey[]) => FILTER_KEYS.every((x) => keys.includes(x) || q[x].length === 0);
+
+  if (q.family.length === 1 && othersEmpty("family", "type", "collection")) {
+    const f = FAMILY_OPTIONS.find((o) => o.value === q.family[0]);
+    if (f) return { title: `${f.label} perfumes`, intro: null, crumb: f.label };
+  }
+  if (t === "soaps" && q.skin.length === 1 && othersEmpty("type", "skin")) {
+    const s = SKIN_OPTIONS.find((o) => o.value === q.skin[0]);
+    if (s) return { title: "Handmade soaps", intro: `For ${s.label.toLowerCase()}.`, crumb: s.label };
+  }
+  if (q.collection.length === 1 && othersEmpty("collection", "type") && (!t || t === "perfume")) {
+    if (q.collection[0] === "men") return { title: "Perfume for him", intro: "Fresh citrus, oud and spice, as eau de parfum.", crumb: "For him" };
+    if (q.collection[0] === "women") return { title: "Perfume for her", intro: "Florals, gourmands and amber, as eau de parfum.", crumb: "For her" };
+  }
+  if (t && only("type")) {
+    switch (t) {
+      case "perfume": return { title: "Perfumes", intro: "Eau de parfum for him and for her.", crumb: "Perfumes" };
+      case "minis": return { title: "Perfume minis", intro: "10 ml bottles, one at a time or in packs of 4, 6 and 12.", crumb: "Minis" };
+      case "soaps": return { title: "Handmade soaps", intro: "Bars for every skin type. Filter by skin type to find yours.", crumb: "Soaps" };
+      case "candles": return { title: "Candles", intro: "Boats, bouquets, diyas and urlis, for the home and for festivals.", crumb: "Candles" };
+    }
+  }
+  const isEmpty = FILTER_KEYS.every((k) => q[k].length === 0);
+  const intro = isLiveType("soaps") || isLiveType("candles") ? "Perfume, minis, handmade soap and candles." : "Eau de parfum, minis and gift hampers.";
+  return { title: "Shop all", intro: isEmpty ? intro : null, crumb: isEmpty ? null : "Filtered" };
+}
+
+/* ------------------------------------------------------------------ */
+/* Collections                                                         */
+/* ------------------------------------------------------------------ */
+
+export function lowestPrice(list: Product[]) {
+  return list.length ? Math.min(...list.map(minPrice)) : 0;
+}
+
+export function perfumesFor(all: Product[], c: "men" | "women") {
+  return all.filter((p) => productType(p) === "perfume" && p.collection === c);
+}
+
+export function byType(all: Product[], t: ProductType) {
+  return all.filter((p) => productType(p) === t);
+}
+
+export function signaturePicks(all: Product[], n = 8) {
+  const perf = byType(all, "perfume");
+  const marked = perf.filter((p) => p.featured_signature);
+  return (marked.length ? marked : sortProducts(perf, "newest")).slice(0, n);
+}
+
+export function relatedProducts(all: Product[], p: Product, n = 4) {
+  const t = productType(p);
+  const key = t === "perfume" ? familySlug(p) : t === "soaps" ? skinSlug(p) : t === "candles" ? candleStyle(p) : null;
+  const same = all.filter((x) => x.id !== p.id && productType(x) === t);
+  const close = same.filter((x) => (t === "perfume" ? familySlug(x) : t === "soaps" ? skinSlug(x) : t === "candles" ? candleStyle(x) : null) === key);
+  return [...close, ...same.filter((x) => !close.includes(x))].slice(0, n);
+}

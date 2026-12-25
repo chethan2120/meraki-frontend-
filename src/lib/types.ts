@@ -1,0 +1,158 @@
+/**
+ * Data shapes. Field names mirror the Supabase backend exactly (see brief, part 5),
+ * so real rows can replace the sample data without renaming anything.
+ */
+
+export type Collection = "women" | "men" | "unisex" | null;
+export type ShopLine = "soaps" | "candles" | null;
+
+export interface SizeOption {
+  ml: number | null;
+  price_aed: number;
+  size_tier?: string | null;
+  flower_count?: number | null;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  collection: Collection;
+  shop_line: ShopLine;
+  /** Perfumes: scent family. Soaps/candles: product type. */
+  category: string;
+  /** Perfumes: finer family, e.g. "Floral Fruity". */
+  family: string | null;
+  /** Perfumes: "Eau de Parfum". Soaps: skin type. Candles: burn time. */
+  concentration: string | null;
+  /** Price in rupees (legacy column name). */
+  price_aed: number;
+  size_ml: number | null;
+  size_unit: "ml" | "gm" | null;
+  size_tier: string | null;
+  flower_count: number | null;
+  size_options: SizeOption[];
+  pack_label: string | null;
+  short_description: string;
+  description: string;
+  notes_top: string[];
+  notes_heart: string[];
+  notes_base: string[];
+  image_url: string;
+  image_urls: string[];
+  stock_qty: number;
+  featured_signature: boolean;
+  featured_minis: boolean;
+  featured_soaps: boolean;
+  featured_candles: boolean;
+  homepage_category_tile_id: string | null;
+  created_at: string;
+}
+
+/** Homepage hero slide. The image fields match the live homepage_hero_slides table. */
+export interface HeroSlide {
+  id: string;
+  image_url: string;
+  image_url_tablet: string;
+  image_url_mobile: string;
+  /** The words printed in the picture, for screen readers. */
+  alt: string;
+  href: string;
+  sort_order: number;
+  is_active: boolean;
+}
+
+/** Inner-page header image. The image fields match the live page_hero_slides table. */
+export interface PageHeroSlide {
+  image_url: string;
+  image_url_tablet: string;
+  image_url_mobile: string;
+  alt: string;
+}
+
+export type PageKey = "default" | "collections" | "story" | "why" | "soaps" | "locations" | "contact";
+
+export type TileKind = "shop_filter" | "product_list" | "anchor";
+
+export interface CategoryTile {
+  id: string;
+  slug: string;
+  label: string;
+  image_url: string;
+  href: string;
+  kind: TileKind;
+  sort_order: number;
+  is_active: boolean;
+  empty_message: string | null;
+}
+
+export interface HomepageMedia {
+  offer_top: string | null;
+  offer_category: string | null;
+  offer_mid: string | null;
+  story_video: string | null;
+  why_meraki_video: string | null;
+  locations_video: string | null;
+}
+
+export interface ShippingSettings {
+  shipping_enabled: boolean;
+  shipping_fee: number;
+  cod_enabled: boolean;
+  /** null = no limit */
+  cod_limit: number | null;
+  cod_requires_confirmation: boolean;
+}
+
+export interface Coupon {
+  code: string;
+  percent_off: number;
+  is_active: boolean;
+}
+
+export interface Profile {
+  full_name: string;
+  mobile: string;
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  state: string;
+  pincode: string;
+  country: string;
+  avatar_url: string | null;
+}
+
+export type OrderStatus = "paid" | "cod_pending" | "packed" | "shipped" | "out_for_delivery" | "delivered" | "cancelled";
+
+export interface TrackingEvent {
+  at: string;
+  label: string;
+  location?: string;
+}
+
+export interface Order {
+  id: string;
+  order_number: string;
+  created_at: string;
+  product_id: string;
+  product_name: string;
+  product_image: string;
+  size_label: string | null;
+  price: number;
+  discount: number;
+  shipping: number;
+  total: number;
+  payment_method: "razorpay" | "cod";
+  status: OrderStatus;
+  tracking: TrackingEvent[];
+}
+
+export interface Enquiry {
+  source: string;
+  subject: string;
+  product?: string | null;
+  name: string;
+  email: string;
+  phone?: string;
+  message?: string;
+}

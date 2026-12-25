@@ -1,0 +1,126 @@
+"use client";
+
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import clsx from "clsx";
+import type { PageHeroSlide } from "@/lib/types";
+import { ArtImage } from "./ArtImage";
+import { useReduce, useReduceAtMount } from "@/components/motion/useReduce";
+
+/** Cycles through the page's pictures; `prev` stays under the newest so a change never shows an empty frame. */
+function useCycle(count: number, interval = 6500) {
+  const reduce = useReduce();
+  const [i, setI] = useState(0);
+  const [prev, setPrev] = useState<number | null>(null);
+  useEffect(() => {
+    if (count < 2 || reduce) return;
+    const t = setInterval(() => {
+      setI((n) => {
+        setPrev(n);
+        return (n + 1) % count;
+      });
+    }, interval);
+    return () => clearInterval(t);
+  }, [count, interval, reduce]);
+  return { i, prev };
+}
+
+/** One stacked layer of the cycle: on top and fading in, just under it, or parked. */
+const layer = (n: number, i: number, prev: number | null, delay = 0) => ({
+  className: clsx(
+    "absolute inset-0",
+    n === i ? "z-[2] opacity-100 transition-opacity duration-[1600ms] ease-[var(--ease-lux)]" : n === prev ? "z-[1] opacity-100" : "z-0 opacity-0",
+  ),
+  style: n === i ? { transitionDelay: `${delay}ms` } : undefined,
+});
+
+/**
+ * The page's picture as a tall framed print beside the title, a magazine cover.
+ * The panoramas are clean (no words), so a centred crop simply frames the bottle.
+ */
+export function CoverPicture({ slides, className }: { slides: PageHeroSlide[]; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReduce();
+  const { i, prev } = useCycle(slides.length);
+  const startShown = useReduceAtMount();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  return (
+    <div ref={ref} className={clsx("frame-marks", className)}>
+      <motion.div
+        className="relative aspect-[4/3] overflow-hidden bg-champagne sm:aspect-[16/10] lg:aspect-[4/5]"
+        initial={startShown ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
+        animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+        transition={{ duration: 1.5, delay: 0.3, ease: [0.76, 0, 0.24, 1] }}
+      >
+        <motion.div className="absolute inset-[-7%_0]" style={reduce ? undefined : { y }}>
+          {slides.map((s, n) => (
+            <div key={s.image_url + n} aria-hidden={n !== i} {...layer(n, i, prev)}>
+              {/* The tall crop reads best from the mid-width file. The 2:1 picture fills a 4:5, 16:10 or 4:3
+                  frame (plus the drift room above and below), so it is drawn wider than the frame:
+                  sizes asks for that drawn width, not the frame width, so the picture stays sharp. */}
+              <ArtImage desktop={s.image_url_tablet} tablet={s.image_url_tablet} mobile={s.image_url_mobile} alt={s.alt} priority={n === 0} loading="eager" sizes="(min-width: 1024px) 110vw, (min-width: 640px) 134vw, 154vw" />
+            </div>
+          ))}
+        </motion.div>
+        {slides.length > 1 && <Ticks count={slides.length} i={i} />}
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * The page's picture seen through three tall windows, as one continuous scene. As the page
+ * scrolls, the outer windows drift one way and the middle one the other, like panels of a screen.
+ */
+export function Triptych({ slides, className }: { slides: PageHeroSlide[]; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReduce();
+  const { i, prev } = useCycle(slides.length);
+  const startShown = useReduceAtMount();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const outer = useTransform(scrollYProgress, [0, 1], [-28, 28]);
+  const middle = useTransform(scrollYProgress, [0, 1], [36, -36]);
+  return (
+    <div ref={ref} className={clsx("mx-[var(--gutter)] grid grid-cols-3 gap-2 [--gap:0.5rem] sm:gap-4 sm:[--gap:1rem]", className)}>
+      {[0, 1, 2].map((k) => (
+        <Panel key={k} k={k} slides={slides} i={i} prev={prev} drift={reduce ? undefined : k === 1 ? middle : outer} startShown={startShown} />
+      ))}
+    </div>
+  );
+}
+
+function Panel({ k, slides, i, prev, drift, startShown }: { k: number; slides: PageHeroSlide[]; i: number; prev: number | null; drift?: MotionValue<number>; startShown: boolean }) {
+  return (
+    <motion.div style={drift ? { y: drift } : undefined} className={clsx(k === 1 && "translate-y-6 sm:translate-y-10")}>
+      <motion.div
+        className="relative aspect-[2/3] overflow-hidden bg-champagne sm:aspect-[3/4] lg:aspect-square"
+        initial={startShown ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
+        animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+        transition={{ duration: 1.4, delay: 0.25 + k * 0.14, ease: [0.76, 0, 0.24, 1] }}
+      >
+        {/* each window shows its third of one picture: the picture spans all three windows and the gaps,
+            so the three together are about 3:1 on a laptop (the wide file) and 2:1 on a phone (the mid file) */}
+        <div className="absolute inset-y-0" style={{ width: "calc(300% + 2 * var(--gap))", left: `calc(${-k} * (100% + var(--gap)))` }}>
+          {slides.map((s, n) => (
+            <div key={s.image_url + n} aria-hidden={k > 0 || n !== i} {...layer(n, i, prev, k * 160)}>
+              <ArtImage desktop={s.image_url} tablet={s.image_url_tablet} mobile={s.image_url_mobile} alt={k === 0 ? s.alt : ""} priority={n === 0} loading="eager" sizes="100vw" />
+            </div>
+          ))}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function Ticks({ count, i }: { count: number; i: number }) {
+  return (
+    <div className="absolute bottom-4 right-4 z-10 flex gap-1.5" aria-hidden>
+      {Array.from({ length: count }, (_, n) => (
+        <span key={n} className="h-px w-6 bg-white/50">
+          <span className="block h-full bg-white transition-[width] duration-700" style={{ width: n === i ? "100%" : "0%" }} />
+        </span>
+      ))}
+    </div>
+  );
+}

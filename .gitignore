@@ -1,0 +1,12 @@
+node_modules
+.next
+# extra build folders (NEXT_DIST_DIR, used for side-by-side preview builds)
+.next-*/
+next-env.d.ts
+*.tsbuildinfo
+# the Vercel CLI's link to a project
+.vercel
+
+# local environment files hold secrets (the Claude API key); .env.example is the committed template
+.env*
+!.env.example

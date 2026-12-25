@@ -1,0 +1,7 @@
+# What the Vercel CLI leaves out when it uploads this folder (it does not read .gitignore).
+# node_modules, .next, .vercel and .git are left out by the CLI itself.
+.next-*
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example

@@ -1,0 +1,556 @@
+/*
+ * The homepage campaign hero.
+ * The stage is one screen tall at most and is a size container: every part of a scene sizes from it,
+ * so each composition holds at 1920, 1440 and 1280 px, on tablets and on phones.
+ *  - Landscape stage (wider than 5:4): words on the left, the photograph to the right.
+ *  - Portrait stage: the photograph on top, the words below on the same ground.
+ * A photograph is never stretched and never shown larger than its frame allows; studio shots are
+ * shown whole, their edges melting into a ground sampled from them.
+ */
+
+.hero {
+  position: relative;
+  padding: 0.5rem 0 0.75rem;
+}
+
+.wrap {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 2400px;
+  padding: 0 0.75rem;
+}
+@media (min-width: 640px) {
+  .wrap { padding: 0 1rem; }
+}
+@media (min-width: 1024px) {
+  .wrap { padding: 0 calc(var(--gutter) * 0.4); }
+}
+
+/* --chrome: everything above and below the stage in the first screen
+   (top bar 34px + header 77px or 101px + this section's 20px of padding) */
+.stage {
+  --chrome: 131px;
+  --min: 540px;
+  --pad: 1.25rem;
+  --bar: 3.6rem;
+  position: relative;
+  height: clamp(var(--min), calc(100svh - var(--chrome)), 900px);
+  overflow: hidden;
+  isolation: isolate;
+  container: scene / size;
+  background: #20150e;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 1024px) {
+  .stage { --min: 480px; }
+}
+@media (min-width: 1280px) {
+  .stage { --chrome: 155px; }
+}
+
+/* ---------- scenes: stacked, the new one fading in over the old ---------- */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1s var(--ease-lux), visibility 0s linear 1s;
+}
+.scene[data-state="on"] {
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s var(--ease-lux), visibility 0s;
+}
+.scene[data-state="under"] {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+/* ---------- the photograph ---------- */
+
+.media {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  container: media / size;
+}
+.scene[data-layout="cover"] .media { overflow: hidden; }
+
+.photo {
+  position: absolute;
+  transform: scale(1.045);
+  transition: transform 2.4s var(--ease-lux);
+}
+.scene[data-state="on"] .photo,
+.scene[data-state="under"] .photo {
+  transform: none;
+}
+.scene[data-state="under"] .photo { transition: none; }
+.intro .scene[data-state="on"] .photo { animation: settle 2.6s var(--ease-lux) both; }
+
+.img { object-fit: cover; }
+
+/* cover: the photograph fills the frame; the focus point keeps the bottle in view */
+.cover {
+  inset: 0;
+  transform-origin: 50% 55%;
+}
+.cover .img { object-position: var(--focus-m, 50% 50%); }
+.cover::after {
+  /* on a portrait stage the photograph's lower edge fades into the words' ground */
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 16%;
+  background: linear-gradient(0deg, var(--solid), transparent);
+}
+
+/* float: the whole photograph, at its own shape, standing on the floor of the frame */
+.box,
+.halo {
+  --w: min(100cqw, calc(100cqh * var(--r)));
+  width: var(--w);
+  aspect-ratio: var(--r);
+  left: calc((100cqw - var(--w)) * 0.5);
+  bottom: 0;
+  transform-origin: 50% 100%;
+}
+/* behind it, the same photograph enlarged and blurred, so its own colours carry past its edges
+   and it melts into the ground without a visible frame */
+.halo {
+  width: calc(var(--w) * 1.5);
+  left: calc((100cqw - var(--w)) * 0.5 - var(--w) * 0.25);
+  bottom: calc(var(--w) / var(--r) * -0.25);
+  position: absolute;
+  filter: blur(46px) saturate(1.06);
+  opacity: 0.9;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 58%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 58%, transparent 100%);
+}
+.float {
+  --fe-x: 6%;
+  --fe-t: 3%;
+  --fe-b: 3%;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0, #000 var(--fe-x), #000 calc(100% - var(--fe-x)), transparent 100%),
+    linear-gradient(180deg, transparent 0, #000 var(--fe-t), #000 calc(100% - var(--fe-b)), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0, #000 var(--fe-x), #000 calc(100% - var(--fe-x)), transparent 100%),
+    linear-gradient(180deg, transparent 0, #000 var(--fe-t), #000 calc(100% - var(--fe-b)), transparent 100%);
+  mask-composite: intersect;
+}
+/* a portrait stage wider than the photograph: the sides melt further */
+@container media (min-aspect-ratio: 5/4) {
+  .float { --fe-x: 16%; }
+}
+
+/* prints: photographs laid on the ground */
+.print {
+  position: absolute;
+  background: #e9dac8;
+  box-shadow: 0 1px 2px rgb(42 27 20 / 0.08), 0 34px 60px -30px rgb(42 27 20 / 0.55);
+}
+.print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgb(42 27 20 / 0.1);
+  pointer-events: none;
+}
+.printMain {
+  height: min(88cqh, calc(80cqw / var(--r)));
+  aspect-ratio: var(--r);
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  transform-origin: 50% 60%;
+}
+.printSecond {
+  display: none;
+  aspect-ratio: var(--r2);
+  transform: translate3d(0, 1.4rem, 0);
+  transition: transform 2.2s var(--ease-lux);
+}
+.scene[data-state="on"] .printSecond,
+.scene[data-state="under"] .printSecond {
+  transform: none;
+}
+.printSecond .img { object-position: var(--focus2, 50% 100%); }
+
+.scrim {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------- the words ---------- */
+
+.copy {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 1.05rem var(--pad) calc(var(--bar) + 0.35rem);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 0.85rem, 0);
+  transition: opacity 0.4s var(--ease-lux), transform 0.4s var(--ease-lux);
+}
+.scene[data-state="on"] .reveal {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s var(--ease-lux) calc(0.3s + var(--d, 0) * 0.08s),
+    transform 1.1s var(--ease-lux) calc(0.3s + var(--d, 0) * 0.08s);
+}
+.intro .scene[data-state="on"] .reveal {
+  animation: rise 1s var(--ease-lux) both;
+  animation-delay: calc(0.12s + var(--d, 0) * 0.08s);
+}
+
+.kicker {
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.title {
+  margin-top: 0.55rem;
+  color: var(--ink);
+  font-family: var(--font-bodoni), serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 10.4cqw, 3.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+}
+.line { display: inline; }
+
+.tagline {
+  margin-top: 0.45rem;
+  font-family: var(--font-bodoni), serif;
+  font-style: italic;
+  font-size: clamp(1.05rem, 4.6cqw, 1.4rem);
+  line-height: 1.25;
+  color: var(--accent);
+}
+
+.rule {
+  display: none;
+  width: 3rem;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+.text {
+  margin-top: 0.7rem;
+  max-width: 34rem;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: var(--soft);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.facts {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.9rem clamp(1.4rem, 2.6cqw, 2.6rem);
+}
+.factLabel {
+  display: block;
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.factValue {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--font-bodoni), serif;
+  font-style: italic;
+  font-size: 1.06rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.actions {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.4rem;
+}
+.cta {
+  min-height: 2.95rem;
+  padding: 0 1.35rem;
+  background: var(--ink);
+  color: #2a1b14;
+}
+.cta::before { background: var(--accent); }
+.scene[data-tone="dark"] .cta { color: #fbf7f0; }
+.scene[data-tone="dark"] .cta::before { background: #6c2130; }
+.alt { color: var(--ink); }
+.meta {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+/* ---------- controls ---------- */
+
+.controls {
+  position: absolute;
+  z-index: 5;
+  left: var(--pad);
+  bottom: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ctl);
+  transition: color 0.8s var(--ease-lux);
+}
+
+.count {
+  display: none;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-variant-numeric: tabular-nums;
+}
+.countNow {
+  font-family: var(--font-bodoni), serif;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.countAll {
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  opacity: 0.62;
+}
+
+.dots { display: flex; }
+.dot {
+  position: relative;
+  width: clamp(1.2rem, 6.4cqw, 1.6rem);
+  height: 2.75rem;
+}
+.dot + .dot { margin-left: 0.25rem; }
+.track {
+  position: absolute;
+  left: 0.1rem;
+  right: 0.1rem;
+  top: 50%;
+  height: 1px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 32%, transparent);
+  transition: background-color 0.4s var(--ease-lux);
+}
+.dot:hover .track { background: color-mix(in srgb, currentColor 62%, transparent); }
+.dot:focus-visible { outline: 1px solid currentColor; outline-offset: -0.45rem; }
+.fill {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform-origin: left;
+  animation-name: fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.still .fill {
+  animation: none;
+  transform: none;
+}
+
+.buttons { display: flex; gap: 0.25rem; }
+.round {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+  transition: background-color 0.45s var(--ease-lux), border-color 0.45s var(--ease-lux);
+}
+.round:hover {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.round:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.round svg { display: block; }
+
+/* ---------- a narrow phone ---------- */
+
+/* The round WhatsApp and chat buttons sit over the bottom right corner of the frame (16px in,
+   52px wide). The links, the size and price, and the slide controls end before them: the actions
+   keep a lane clear on the right, a long row wraps rather than run under a button, and the labels
+   set a little tighter so the usual row ("Shop all perfume · 50 ml · ₹699") stays on one line.
+   This block follows the rules it narrows, so it wins over them. */
+@container scene (max-width: 430px) {
+  .actions { column-gap: 1rem; padding-right: 3rem; }
+  .cta { padding: 0 1.1rem; gap: 0.6rem; font-size: 0.66rem; letter-spacing: 0.16em; }
+  .alt { gap: 0.45rem; letter-spacing: 0.16em; }
+  .meta { letter-spacing: 0.14em; }
+  .dot { width: clamp(1.1rem, 6cqw, 1.5rem); }
+}
+
+/* ---------- a portrait stage of tablet width ---------- */
+
+@container scene (min-width: 600px) and (max-aspect-ratio: 5/4) {
+  .scene, .controls { --pad: 2.5rem; }
+  .copy { padding: 1.8rem var(--pad) calc(var(--bar) + 1rem); }
+  .kicker { font-size: 0.64rem; letter-spacing: 0.32em; }
+  .title { margin-top: 0.9rem; font-size: clamp(3rem, 7.6cqw, 4.6rem); }
+  .tagline { margin-top: 0.7rem; font-size: 1.6rem; }
+  .text { margin-top: 1rem; font-size: 1rem; line-height: 1.7; -webkit-line-clamp: 4; }
+  .facts { display: flex; margin-top: 1.3rem; }
+  .meta { display: none; }
+  .actions { margin-top: 1.5rem; }
+  .cta { min-height: 3.35rem; padding: 0 2.1rem; }
+  .controls { bottom: 1.1rem; gap: 1.3rem; }
+  .count { display: flex; }
+  .dot { width: 2.5rem; }
+  .round { width: 2.6rem; height: 2.6rem; }
+}
+
+/* ---------- a landscape stage: words left, photograph right ---------- */
+
+@container scene (min-aspect-ratio: 5/4) {
+  .scene, .controls {
+    --pad: clamp(1.5rem, 4.4cqw, 5.5rem);
+    --bar: calc(2.85rem + clamp(1rem, 3.6cqh, 2.2rem) + 1.75rem);
+  }
+  .scene { display: block; }
+  .media {
+    position: absolute;
+    inset: 6cqh 2cqw 0 38cqw;
+  }
+  .scene[data-layout="cover"] .media { inset: 0; }
+  .scene[data-layout="cover"] .copy { width: min(calc(34cqw - var(--pad)), 34rem); }
+  .cover .img { object-position: var(--focus-d, 50% 50%); }
+  .cover::after { display: none; }
+  .scrim { display: block; }
+  .float { --fe-x: 18%; --fe-t: 3%; --fe-b: 0%; }
+
+  .printMain {
+    height: 88cqh;
+    left: auto;
+    right: 7cqw;
+    top: 4cqh;
+    translate: none;
+  }
+  .printSecond {
+    display: block;
+    width: clamp(0px, calc(100cqw - 88cqh * var(--r) - 17.5cqw), 46cqw);
+    left: 7cqw;
+    /* clear of the slide controls, which run along the bottom left */
+    bottom: max(9cqh, var(--bar));
+  }
+
+  .copy {
+    position: absolute;
+    left: var(--pad);
+    top: 0;
+    bottom: var(--bar);
+    width: min(calc(38cqw - var(--pad)), 34rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0;
+  }
+  .kicker { font-size: 0.64rem; letter-spacing: 0.32em; }
+  .title {
+    margin-top: clamp(0.8rem, 2.4cqh, 1.6rem);
+    font-size: clamp(2.6rem, min(5.5cqw, 11cqh), 6.6rem);
+    line-height: 0.95;
+  }
+  .line { display: block; }
+  .tagline {
+    margin-top: clamp(0.5rem, 1.6cqh, 1rem);
+    font-size: clamp(1.15rem, min(1.9cqw, 3.6cqh), 2rem);
+  }
+  .rule { display: block; margin-top: clamp(1rem, 3.4cqh, 2.1rem); }
+  .text {
+    margin-top: clamp(1rem, 3.4cqh, 2.1rem);
+    display: block;
+    max-width: 31rem;
+    font-size: clamp(0.92rem, 1.05cqw, 1.06rem);
+    line-height: 1.75;
+    -webkit-line-clamp: unset;
+  }
+  .facts { display: flex; margin-top: clamp(1rem, 3.2cqh, 2rem); }
+  .meta { display: none; }
+  .actions { margin-top: clamp(1.3rem, 4.4cqh, 2.6rem); gap: 1rem 1.8rem; }
+  .cta { min-height: 3.35rem; padding: 0 2.1rem; }
+
+  .controls {
+    bottom: clamp(1rem, 3.6cqh, 2.2rem);
+    gap: 1.6rem;
+  }
+  .count { display: flex; }
+  .dot { width: 2.9rem; }
+  .dot + .dot { margin-left: 0.3rem; }
+  .buttons { gap: 0.4rem; }
+  .round { width: 2.85rem; height: 2.85rem; }
+}
+
+/* a narrow landscape stage (tablets on their side): the words take the whole left column */
+@container scene (min-aspect-ratio: 5/4) and (max-width: 1199px) {
+  .kicker { letter-spacing: 0.22em; }
+  .scene[data-layout="cover"] .copy { width: min(calc(38cqw - var(--pad)), 34rem); }
+}
+/* a short landscape stage (small laptops): the notes give way so the words keep their air */
+@container scene (min-aspect-ratio: 5/4) and (max-height: 620px) {
+  .facts { display: none; }
+  .meta { display: block; }
+}
+/* the second print needs room beside the first */
+@container media (max-aspect-ratio: 13/10) {
+  .printSecond { display: none; }
+}
+
+/* ---------- motion ---------- */
+
+@keyframes settle {
+  from { transform: scale(1.04); }
+  to { transform: none; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 0.85rem, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .scene[data-state="on"] { transition-duration: 0.35s, 0s; }
+  .photo,
+  .printSecond,
+  .scene[data-state="on"] .photo { transform: none; transition: none; }
+  .reveal,
+  .scene[data-state="on"] .reveal { transform: none; transition: opacity 0.35s; }
+  .intro .scene[data-state="on"] .photo,
+  .intro .scene[data-state="on"] .reveal { animation: none; }
+}
