@@ -46,6 +46,7 @@ One field is new since the brief. An order for a minis pack carries the perfumes
 - **Perfume:** every perfume comes in 100 ml and 50 ml, and its page opens on 100 ml. The 100 ml price follows the 50 ml price: ₹699 → ₹1,399, ₹799 → ₹1,599, ₹899 → ₹1,799 (`PRICE_100ML` in `products.ts`). `price_aed` holds the 100 ml price and `size_options` both sizes. Shop cards show the 100 ml price and "Also in 50 ml".
 - **Minis:** sold only in packs of 4 (₹399), 6 (₹699) and 12 (₹1,199). On a pack's page the buyer chooses its perfumes and may pick one perfume more than once. Buy now asks for the rest until the pack is full. The pack of 12 starts with one of each perfume.
 - **Price filter:** under ₹500, ₹500 to ₹999, ₹1,000 to ₹1,499 and ₹1,500 and over, tested against the listed price.
+- **Home page "Our perfumes":** three lists (Signature, For him, For her) of four perfumes each, with a "See all" link to the shop for the rest. Signature takes the perfumes with `featured_signature` set, for her and for him in turn (`signaturePicks` in `catalog.ts`), so its four show both; search and the account page use the same picks.
 
 ## Bulk orders and gift hampers
 

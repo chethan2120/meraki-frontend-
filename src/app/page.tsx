@@ -83,6 +83,7 @@ export default async function HomePage() {
       <PerfumeShowcase
         from={formatPrice(lowestPrice(perfumes))}
         lists={{ signature: signaturePicks(products), men: sortProducts(men, "featured"), women: sortProducts(women, "featured") }}
+        counts={{ signature: perfumes.length, men: men.length, women: women.length }}
       />
       <HimHer
         items={[

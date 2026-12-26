@@ -12,19 +12,25 @@ import { LIFT } from "./timing";
 import { useReduceAtMount } from "@/components/motion/useReduce";
 
 const TABS = [
-  { key: "signature", label: "Signature", link: "Shop all perfume", href: "/shop?type=perfume" },
-  { key: "men", label: "For him", link: "Shop perfume for him", href: "/shop?collection=men" },
-  { key: "women", label: "For her", link: "Shop perfume for her", href: "/shop?collection=women" },
+  { key: "signature", label: "Signature", link: "Shop all perfume", all: "perfumes", href: "/shop?type=perfume" },
+  { key: "men", label: "For him", link: "Shop perfume for him", all: "for him", href: "/shop?collection=men" },
+  { key: "women", label: "For her", link: "Shop perfume for her", all: "for her", href: "/shop?collection=women" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
-/** "Our perfumes": three lists to switch between (Signature, For him, For her), eight at most. */
-export function PerfumeShowcase({ lists, from }: { lists: Record<TabKey, Product[]>; from: string }) {
+/** How many perfumes a list shows here; the rest are in the shop. */
+const SHOWN = 4;
+
+/**
+ * "Our perfumes": three lists to switch between (Signature, For him, For her), four perfumes each,
+ * and a link to the shop for the rest. `counts` is how many perfumes each list's shop page holds.
+ */
+export function PerfumeShowcase({ lists, counts, from }: { lists: Record<TabKey, Product[]>; counts: Record<TabKey, number>; from: string }) {
   const [tab, setTab] = useState<TabKey>("signature");
   const active = TABS.find((t) => t.key === tab)!;
   const startShown = useReduceAtMount();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const shown = lists[tab].slice(0, 8);
+  const shown = lists[tab].slice(0, SHOWN);
 
   // the arrow keys move between the tabs, as a tab list should
   const onKey = (e: KeyboardEvent, i: number) => {
@@ -43,7 +49,7 @@ export function PerfumeShowcase({ lists, from }: { lists: Record<TabKey, Product
         <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading index="02" eyebrow="Eau de parfum" title="Our *perfumes*" size="t-1" intro={<>Eau de parfum in 100 ml and 50 ml bottles, from {from} for 50 ml.</>} />
 
-          <div className="flex flex-col gap-6 lg:items-end">
+          <div className="flex flex-col lg:items-end">
             <div role="tablist" aria-label="Perfume lists" className="flex gap-7 border-b border-line sm:gap-10">
               {TABS.map((t, i) => (
                 <button
@@ -62,14 +68,12 @@ export function PerfumeShowcase({ lists, from }: { lists: Record<TabKey, Product
                   )}
                 >
                   {t.label}
-                  <sup className="ml-1 align-super font-sans text-[0.55rem] font-semibold tracking-[0.1em] text-gold">{lists[t.key].slice(0, 8).length}</sup>
                   {tab === t.key && (
                     <motion.span layoutId="perfume-tab" className="absolute inset-x-0 -bottom-px h-px bg-ink" transition={{ type: "spring", stiffness: 380, damping: 36 }} />
                   )}
                 </button>
               ))}
             </div>
-            <Link href={active.href} className="link-lux self-start lg:self-end">{active.link} <ArrowRight size={14} /></Link>
           </div>
         </div>
 
@@ -84,23 +88,23 @@ export function PerfumeShowcase({ lists, from }: { lists: Record<TabKey, Product
             viewport={{ once: true, amount: 0.08 }}
             exit={{ opacity: 0, transition: { duration: 0.25 } }}
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }}
-            className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 md:mt-16 md:grid-cols-3 md:gap-x-7 md:gap-y-14 lg:grid-cols-4"
+            className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 md:mt-16 md:grid-cols-4 md:gap-x-5 lg:gap-x-7"
           >
             {shown.map((p) => (
               <motion.div key={p.id} variants={LIFT}>
                 {/* below the fold: these load lazily, so the hero keeps the bandwidth */}
-                <ProductCard product={p} sizes="(max-width: 768px) 46vw, (max-width: 1024px) 31vw, (min-width: 1520px) 330px, 22vw" />
+                <ProductCard product={p} sizes="(max-width: 767px) 46vw, (min-width: 1520px) 330px, 22vw" />
               </motion.div>
             ))}
-            {/* a closing tile fills the row's last place and leads on to the full list */}
-            {shown.length > 0 && shown.length % 4 !== 0 && (
-              <motion.div className="hidden lg:block" variants={LIFT}>
-                <Link href={active.href} className="group relative flex aspect-[4/5] flex-col justify-between overflow-hidden border border-line bg-paper p-8">
+            {/* a list shorter than four: a closing tile takes the row's empty place (on a phone, only to even up two columns) */}
+            {shown.length > 0 && shown.length < SHOWN && (
+              <motion.div className={clsx(shown.length % 2 === 0 && "hidden md:block")} variants={LIFT}>
+                <Link href={active.href} className="group relative flex aspect-[4/5] flex-col justify-between overflow-hidden border border-line bg-paper p-5 lg:p-8">
                   <span aria-hidden className="stripes absolute inset-x-0 top-0 h-[6px] [--stripe:5px]" />
                   <span className="eyebrow mt-4">Eau de parfum</span>
                   <span>
-                    <span className="display block text-[2.1rem] leading-[1.05] transition-colors duration-500 group-hover:text-burgundy">{active.link}</span>
-                    <span className="mt-6 inline-grid h-12 w-12 place-items-center border border-line-strong transition-colors duration-500 group-hover:border-ink group-hover:bg-ink group-hover:text-paper">
+                    <span className="display block text-[1.45rem] leading-[1.05] transition-colors duration-500 group-hover:text-burgundy lg:text-[2.1rem]">{active.link}</span>
+                    <span className="mt-5 inline-grid h-11 w-11 place-items-center border border-line-strong transition-colors duration-500 group-hover:border-ink group-hover:bg-ink group-hover:text-paper lg:mt-6 lg:h-12 lg:w-12">
                       <ArrowRight size={16} />
                     </span>
                   </span>
@@ -109,6 +113,17 @@ export function PerfumeShowcase({ lists, from }: { lists: Record<TabKey, Product
             )}
           </motion.div>
         </AnimatePresence>
+
+        {/* four perfumes here; the whole list is in the shop */}
+        {counts[tab] > 0 && (
+          <div className="mt-14 flex items-center gap-8 md:mt-16">
+            <span aria-hidden className="hidden h-px flex-1 bg-line sm:block" />
+            <Link href={active.href} className="btn btn-primary w-full sm:w-auto">
+              See all {counts[tab]} {active.all} <ArrowRight size={14} />
+            </Link>
+            <span aria-hidden className="hidden h-px flex-1 bg-line sm:block" />
+          </div>
+        )}
       </div>
     </section>
   );

@@ -351,10 +351,29 @@ export function byType(all: Product[], t: ProductType) {
   return all.filter((p) => productType(p) === t);
 }
 
+/**
+ * The signature perfumes (the admin's featured_signature flag), for her and for him in turn,
+ * so that a short list (four on the home page and in search) shows both collections.
+ */
 export function signaturePicks(all: Product[], n = 8) {
   const perf = byType(all, "perfume");
   const marked = perf.filter((p) => p.featured_signature);
-  return (marked.length ? marked : sortProducts(perf, "newest")).slice(0, n);
+  return takeTurns(marked.length ? marked : sortProducts(perf, "newest"), (p) => p.collection ?? "").slice(0, n);
+}
+
+/** Orders a list so that its groups take turns (a1 b1 a2 b2 a3 …); each group keeps its own order. */
+function takeTurns<T>(list: T[], key: (x: T) => string): T[] {
+  const groups = new Map<string, T[]>();
+  for (const x of list) {
+    const g = groups.get(key(x));
+    if (g) g.push(x);
+    else groups.set(key(x), [x]);
+  }
+  const out: T[] = [];
+  for (let i = 0; out.length < list.length; i++) {
+    for (const g of groups.values()) if (i < g.length) out.push(g[i]);
+  }
+  return out;
 }
 
 export function relatedProducts(all: Product[], p: Product, n = 4) {
