@@ -4,6 +4,7 @@ import { byType, filterProducts, formatPrice, lowestPrice, parseShopQuery, perfu
 import { HeroCampaign } from "@/components/home/HeroCampaign";
 import { heroScenes } from "@/lib/data/hero";
 import { NotesMarquee } from "@/components/home/NotesMarquee";
+import { ScentFinder } from "@/components/home/ScentFinder";
 import { CategoryTiles, type TileView } from "@/components/home/CategoryTiles";
 import { PerfumeShowcase } from "@/components/home/PerfumeShowcase";
 import { HimHer } from "@/components/home/HimHer";
@@ -78,7 +79,8 @@ export default async function HomePage() {
   return (
     <>
       <HeroCampaign scenes={heroScenes(products)} />
-      <div className="pt-10 md:pt-14"><NotesMarquee notes={notes} /></div>
+      <div className="py-8 md:py-10"><NotesMarquee notes={notes} /></div>
+      <ScentFinder perfumes={perfumes} />
       <CategoryTiles tiles={tileViews} />
       <PerfumeShowcase
         from={formatPrice(lowestPrice(perfumes))}

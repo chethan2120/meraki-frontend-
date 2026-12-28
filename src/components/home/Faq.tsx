@@ -26,7 +26,7 @@ export function Faq({ index = "08" }: { index?: string }) {
   ];
 
   return (
-    <section className="container-lux py-24 md:py-32">
+    <section className="container-lux py-14 md:py-20">
       <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
           <SectionHeading index={index} eyebrow="Help" title="*Questions*" size="t-1" />

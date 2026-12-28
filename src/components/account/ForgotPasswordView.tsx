@@ -35,7 +35,12 @@ export function ForgotPasswordView() {
     if (!emailOk(email)) return setError("Please enter a valid email address.");
     setError(null);
     setBusy(true);
-    await requestResetCode(email);
+    try {
+      await requestResetCode(email);
+    } catch (x) {
+      setBusy(false);
+      return setError((x as Error).message);
+    }
     setBusy(false);
     setStep("code");
   };
@@ -59,7 +64,12 @@ export function ForgotPasswordView() {
     if (pw !== pw2) return setError("The two passwords do not match.");
     setError(null);
     setBusy(true);
-    await updatePassword(email, pw);
+    try {
+      await updatePassword(email, pw); // with the store's backend this also signs out, so the new password is used next
+    } catch (x) {
+      setBusy(false);
+      return setError((x as Error).message);
+    }
     setBusy(false);
     setStep("done");
   };
@@ -142,7 +152,7 @@ export function ForgotPasswordView() {
                   <div className="flex flex-wrap items-center gap-3">
                     <button type="submit" disabled={busy || !code} className="btn btn-primary">{busy ? <><Spinner /> Checking</> : "Continue"}</button>
                     <button type="button" onClick={() => { setStep("email"); setCode(""); setError(null); setResent(false); }} className="btn btn-outline"><ArrowLeft size={14} /> Back</button>
-                    <button type="button" onClick={async () => { setResent(false); await requestResetCode(email); setResent(true); }} className="px-3 text-[0.66rem] font-semibold uppercase tracking-[0.24em] text-gold-deep underline-offset-[6px] hover:underline">Resend code</button>
+                    <button type="button" onClick={async () => { setResent(false); setError(null); try { await requestResetCode(email); setResent(true); } catch (x) { setError((x as Error).message); } }} className="px-3 text-[0.66rem] font-semibold uppercase tracking-[0.24em] text-gold-deep underline-offset-[6px] hover:underline">Resend code</button>
                   </div>
                   <AnimatePresence>{resent && <Notice tone="success">A new code is on its way to {email}.</Notice>}</AnimatePresence>
                 </form>

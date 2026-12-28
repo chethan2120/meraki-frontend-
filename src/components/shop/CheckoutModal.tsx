@@ -5,8 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { shippingCopy, useStore } from "@/lib/store";
-import { createOrder, validateCoupon } from "@/lib/api";
-import { displayName, formatPrice, optionLabel, sizeLabel } from "@/lib/catalog";
+import { BACKEND_LIVE, checkoutMissingFields, createOrder, validateCoupon } from "@/lib/api";
+import { displayName, formatAmount, formatPrice, optionLabel, sizeLabel } from "@/lib/catalog";
 import { lookFor } from "@/lib/data/style";
 import type { Coupon, Profile } from "@/lib/types";
 import { CloseIcon, CheckIcon, ShieldIcon, CashIcon } from "../ui/Icons";
@@ -18,10 +18,12 @@ import { useLenis } from "../motion/SmoothScroll";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const curtain = [0.76, 0, 0.24, 1] as const;
+/** The fields the address needs before paying, at a glance; the store's own check (checkoutMissingFields) follows. */
 const REQUIRED: [keyof Profile, string][] = [
   ["full_name", "Full name"], ["mobile", "Mobile"], ["address_line1", "Address line 1"],
   ["city", "City"], ["state", "State"], ["pincode", "PIN code"],
 ];
+const roundPaise = (n: number) => Math.round(n * 100) / 100;
 
 type Phase = "form" | "paying" | "done" | "failed" | "closed";
 
@@ -70,7 +72,7 @@ export function CheckoutModal() {
   );
 }
 
-function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Profile) => void }) {
+function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Profile) => Promise<void> }) {
   const { checkout, account, shipping, closeCheckout } = useStore();
   const p = checkout!.product;
   const opt = p.size_options[checkout!.optionIndex];
@@ -89,14 +91,24 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
   const [method, setMethod] = useState<"razorpay" | "cod">("razorpay");
   const [phase, setPhase] = useState<Phase>("form");
   const [confirmedTotal, setConfirmedTotal] = useState<number | null>(null);
+  const [failText, setFailText] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const discount = coupon ? Math.round((price * coupon.percent_off) / 100) : 0;
+  // The server's arithmetic: the discount keeps paise, the total is rounded to the paisa.
+  const discount = coupon ? Math.round(price * coupon.percent_off) / 100 : 0;
   const fee = copy.fee;
-  const total = price - discount + fee;
+  const total = roundPaise(price - discount + fee);
   const codAllowed = shipping.cod_enabled && (shipping.cod_limit == null || total <= shipping.cod_limit);
   useEffect(() => { if (!codAllowed && method === "cod") setMethod("razorpay"); }, [codAllowed, method]);
 
-  const missing = useMemo(() => REQUIRED.filter(([k]) => !String(profile[k] ?? "").trim()).map(([, l]) => l), [profile]);
+  const quick = useMemo(() => REQUIRED.filter(([k]) => !String(profile[k] ?? "").trim()).map(([, l]) => l), [profile]);
+  const [checked, setChecked] = useState<{ profile: Profile; missing: string[] } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    checkoutMissingFields(profile).then((m) => { if (alive) setChecked({ profile, missing: m }); }, () => {});
+    return () => { alive = false; };
+  }, [profile]);
+  const missing = checked?.profile === profile ? checked.missing : quick;
 
   const apply = async () => {
     if (!code.trim()) return setCouponMsg({ ok: false, text: "Enter a coupon code." });
@@ -109,18 +121,36 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
 
   const pay = async () => {
     setPhase("paying");
+    setNotice(null);
     try {
-      // TODO(razorpay): open Razorpay with the server order id; on modal.ondismiss call setPhase("closed").
+      // With the store's backend this opens Razorpay (or places the COD order) and resolves once it is paid or placed.
       const order = await createOrder(account!.email, {
         product_id: p.id, product_name: displayName(p), product_image: p.image_url, size_label: sizeText, pack_scents: pack,
-        price, discount, shipping: fee, total, payment_method: method,
+        price, discount, shipping: fee, total, payment_method: method, coupon_code: coupon?.code ?? null,
       });
       // The server prices the order; if that differs from what was shown, say so.
-      if (order.total !== total) setConfirmedTotal(order.total);
+      if (Math.abs(order.total - total) >= 0.01) setConfirmedTotal(order.total);
       setPhase("done");
-    } catch {
+    } catch (e) {
+      const err = e as { dismissed?: boolean; code?: string; missing?: string[]; message?: string };
+      if (err.dismissed) return setPhase("closed");
+      if (err.code === "profile_incomplete" && err.missing?.length) {
+        setChecked({ profile, missing: err.missing });
+        return setPhase("form");
+      }
+      setFailText(BACKEND_LIVE && err.message ? err.message : null);
       setPhase("failed");
     }
+  };
+
+  const saveAddress = async () => {
+    try {
+      await onProfile(addr);
+      setNotice(null);
+    } catch (e) {
+      setNotice((e as Error).message);
+    }
+    setEditing(false);
   };
 
   if (phase === "done")
@@ -138,7 +168,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
         </p>
         {confirmedTotal !== null && (
           <p className="mx-auto mt-5 max-w-sm border border-gold/35 bg-gold-pale/50 p-3 text-sm text-ink-soft">
-            <span className="font-semibold text-ink">Price updated</span> · New total {formatPrice(confirmedTotal)}
+            <span className="font-semibold text-ink">Price updated</span> · New total {formatAmount(confirmedTotal)}
           </p>
         )}
         <Link href="/account#account-orders" onClick={closeCheckout} className="btn btn-primary mt-8">My orders</Link>
@@ -158,7 +188,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
     return (
       <div className="py-6 text-center">
         <h2 className="display t-3">Payment failed</h2>
-        <p className="mt-4 text-ink-soft">Try again or contact support.</p>
+        <p className="mt-4 text-ink-soft">{failText ?? "Try again or contact support."}</p>
         <button onClick={() => setPhase("form")} className="btn btn-primary mt-8">Try again</button>
       </div>
     );
@@ -202,12 +232,12 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
             ] as const).map(([k, l, span]) => (
               <input key={k} aria-label={l} placeholder={l} value={addr[k] ?? ""} onChange={(e) => setAddr({ ...addr, [k]: e.target.value })} className={clsx("field-box", span === 2 && "col-span-2")} />
             ))}
-            <button onClick={() => { onProfile(addr); setEditing(false); }} className="btn btn-outline col-span-2 mt-1">Save to profile</button>
+            <button onClick={saveAddress} className="btn btn-outline col-span-2 mt-1">Save to profile</button>
           </div>
         )}
-        {missing.length > 0 && !editing && (
+        {(missing.length > 0 || notice) && !editing && (
           <div className="mt-4 border-l-2 border-danger/60 bg-danger/[0.05] p-3.5 text-sm text-ink-soft">
-            Add the following in My account → Profile before paying: {missing.join(", ")}.{" "}
+            {notice ?? <>Add the following in My account → Profile before paying: {missing.join(", ")}.</>}{" "}
             <Link href="/account" onClick={closeCheckout} className="text-gold-deep underline underline-offset-2">Open My account</Link>
           </div>
         )}
@@ -238,12 +268,12 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
 
       {/* Summary */}
       <dl className="space-y-2 border-t border-ink pt-5 text-[0.95rem]">
-        <Row k="Product price" v={formatPrice(price)} />
-        {coupon && <Row k={`Discount (${coupon.percent_off}% off)`} v={`− ${formatPrice(discount)}`} />}
-        <Row k="Shipping" v={fee ? formatPrice(fee) : "Free"} />
+        <Row k="Product price" v={formatAmount(price)} />
+        {coupon && <Row k={`Discount (${coupon.percent_off}% off)`} v={`− ${formatAmount(discount)}`} />}
+        <Row k="Shipping" v={fee ? formatAmount(fee) : "Free"} />
         <div className="flex items-baseline justify-between border-t border-line pt-4">
           <dt className="font-display text-[1.3rem] text-ink">Total to pay</dt>
-          <dd className="font-display text-[1.75rem] tabular-nums text-ink">{formatPrice(total)}</dd>
+          <dd className="font-display text-[1.75rem] tabular-nums text-ink">{formatAmount(total)}</dd>
         </div>
       </dl>
 

@@ -26,7 +26,7 @@ export function CategoryTiles({ tiles }: { tiles: TileView[] }) {
   const t = tiles[Math.min(active, tiles.length - 1)];
 
   return (
-    <section className="container-lux py-20 md:py-28 lg:py-20">
+    <section className="container-lux py-12 md:py-16 lg:py-14">
       <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
         {/* the index */}
         <div className="lg:col-span-6 xl:col-span-7">

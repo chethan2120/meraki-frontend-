@@ -15,7 +15,7 @@ import { ArrowRight } from "../ui/Icons";
  */
 export function MinisSection({ minis }: { minis: Product[] }) {
   return (
-    <section className="relative py-20 md:py-28 lg:py-16 short:py-9">
+    <section className="relative py-12 md:py-16 lg:py-16 short:py-9">
       <div className="container-lux grid gap-14 lg:grid-cols-12 lg:gap-10">
         <div className="relative lg:col-span-5">
           <div className="frame-marks h-full">

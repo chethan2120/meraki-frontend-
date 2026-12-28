@@ -13,7 +13,7 @@ const stars = (n: number) => Math.max(0, Math.min(5, Math.round(n)));
 export function Reviews({ reviews }: { reviews: Review[] }) {
   if (!reviews.length) return null;
   return (
-    <section className="container-lux py-24 md:py-32" aria-label="Reviews">
+    <section className="container-lux py-14 md:py-20" aria-label="Reviews">
       <SectionHeading eyebrow="Reviews" title="In their *words*" size="t-2" />
       <Rail as="ul" className="no-scrollbar -mx-[var(--gutter)] mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-7 md:overflow-visible md:px-0">
         {reviews.slice(0, 6).map((r, i) => (

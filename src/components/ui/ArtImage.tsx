@@ -7,7 +7,7 @@ import clsx from "clsx";
  * Fills its positioned parent.
  */
 export function ArtImage({
-  desktop, tablet, mobile, alt, sizes = "100vw", priority, quality = 82, className, fetchPriority, loading,
+  desktop, tablet, mobile, alt, sizes = "100vw", priority, quality = 88, className, fetchPriority, loading,
 }: {
   desktop: string; tablet?: string; mobile?: string; alt: string; sizes?: string; priority?: boolean; quality?: number;
   className?: string; fetchPriority?: "high" | "low" | "auto"; loading?: "eager" | "lazy";

@@ -45,7 +45,7 @@ export default async function LocationsPage() {
       />
 
       {/* 01 · Find us, beside the store film */}
-      <section className="container-lux py-24 md:py-36">
+      <section className="container-lux py-14 md:py-20">
         <div className="grid gap-16 lg:grid-cols-12 lg:items-center lg:gap-10">
           <div className="film-cap lg:col-span-5">
             <div className="frame-marks">
@@ -77,7 +77,7 @@ export default async function LocationsPage() {
       </section>
 
       {/* 02 · Write to us */}
-      <section className="border-y border-line bg-porcelain py-24 md:py-36">
+      <section className="border-y border-line bg-porcelain py-14 md:py-20">
         <div className="container-lux grid gap-14 lg:grid-cols-12 lg:gap-10">
           <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
             <SectionHeading index="02" eyebrow="Contact us" title="Write to *us*" />

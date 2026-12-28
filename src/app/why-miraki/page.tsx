@@ -88,7 +88,7 @@ export default async function WhyMerakiPage() {
       <HorizontalCraft index="01" eyebrow="The craft" title="What goes into *every bottle*" points={craft} />
 
       {/* 02 · The perfume */}
-      <section className="container-lux py-24 md:py-36">
+      <section className="container-lux py-14 md:py-20">
         <div className="grid items-center gap-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
             <SectionHeading
@@ -127,7 +127,7 @@ export default async function WhyMerakiPage() {
       <Reels reels={reelViews} index="03" />
 
       {/* 04 · The range */}
-      <section className="border-t border-line bg-porcelain py-24 md:py-36">
+      <section className="border-t border-line bg-porcelain py-14 md:py-20">
         <div className="container-lux">
           <SectionHeading index="04" eyebrow="The range" title={homeGoods ? "Perfume, soap and *candles*" : "Perfume, minis and *bulk orders*"} />
           <div className="mt-16 grid gap-y-16 md:mt-20 md:grid-cols-12 md:grid-rows-[auto_auto] md:gap-y-0">
@@ -156,7 +156,7 @@ export default async function WhyMerakiPage() {
       </section>
 
       {/* 05 · Women-led */}
-      <section className="container-lux py-24 md:py-36">
+      <section className="container-lux py-14 md:py-20">
         <div className="grid gap-20 lg:grid-cols-12 lg:gap-10">
           <div className="lg:sticky lg:top-28 lg:col-span-6 lg:self-start">
             <div className="relative pb-16 sm:pb-24">

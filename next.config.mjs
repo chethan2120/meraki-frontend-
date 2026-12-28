@@ -7,8 +7,10 @@ const nextConfig = {
   images: {
     // WebP only: the photos are already WebP, and AVIF encoding made first loads slow.
     formats: ["image/webp"],
-    // Every quality the components ask for (required from Next.js 16; any other value is rounded to the nearest).
-    qualities: [50, 75, 80, 82, 84, 90],
+    // Every quality the components ask for (required from Next.js 16). A picture that names none gets the one
+    // nearest 75, so 85 is the site's default: label lettering and stripes stay crisp for about a third more
+    // bytes than 75. 88 for the wide page pictures (ArtImage), 90 for the hero's bottles, the product gallery and the logo.
+    qualities: [85, 88, 90],
     // Supabase storage ("product-images" bucket) will be added here when the backend is connected.
     remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }],
   },

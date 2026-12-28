@@ -20,7 +20,7 @@ export function HimHer({ items }: { items: HimHerItem[] }) {
   const [hover, setHover] = useState<string | null>(null);
   const startShown = useReduceAtMount();
   return (
-    <section className="container-lux py-20 md:py-28">
+    <section className="container-lux py-12 md:py-16">
       <div className="flex flex-col gap-5 md:h-[min(70vh,560px)] md:flex-row md:gap-6 lg:h-[min(84vh,820px)]">
         {items.map((it, i) => (
           <motion.div

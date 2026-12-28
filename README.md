@@ -28,18 +28,34 @@ npm run build && npm start
 
 ## Connecting the backend
 
-Replace each `TODO(supabase)` body in `src/lib/api.ts` with the matching query or server function. The return types match `src/lib/types.ts`, which mirrors part 5 of the brief, so no component needs to change.
+The store's backend (Supabase for accounts, orders, coupons and enquiries; Razorpay for payment; Shiprocket for delivery, on the server) is reached through one file, `src/lib/meraki-backend.ts`. Don't edit it: it comes from the backend project. `src/lib/api.ts` keeps the storefront's function names and calls it.
 
-These are simulated in the browser until then:
+It switches on when these are set, in `.env.local` for local work and in Vercel → Settings → Environment Variables for the live site (names in `.env.example`):
 
-- **Sign in and sign up:** any 6-digit code verifies.
-- **Checkout:** "Pay with Razorpay" records the order as paid without opening Razorpay, and no order reaches the store.
-- **Enquiries and the contact form:** saved to the browser's localStorage only.
-- **Orders and wishlist:** kept per account in localStorage.
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_RAZORPAY_KEY_ID`: the test key (`rzp_test_…`) on previews, the live key only on production.
 
-**This is the one thing that blocks a real launch.** While `BACKEND_LIVE` in `src/lib/api.ts` is `false`, checkout, the contact form and the sign-in pages each show a "Preview" note saying nothing is sent, with a link to order or ask on WhatsApp instead. Set it to `true` once `createOrder`, `submitEnquiry` and the sign-in functions call Supabase and Razorpay: the notes then disappear.
+All three are public by design. Never put the Razorpay key secret, the Supabase service role key or the Shiprocket login in this project. The values are built into the pages, so rebuild (or restart `npm run dev`) after changing them.
 
-One field is new since the brief. An order for a minis pack carries the perfumes the buyer chose in `pack_scents`, a list of `{ product_id, name, qty }`. Add a `pack_scents jsonb` column (nullable) to the `orders` table. Enquiries from the bulk orders page arrive with the subject "Bulk order" and the source `bulk-orders`.
+**Until they are set, the site runs on sample data in the browser:** no email is sent and any 6-digit code works, accounts exist only in that browser and at that address, no payment is taken, and enquiries go nowhere. Checkout, the contact form and the account pages then show a "Preview" note saying so.
+
+Products, pictures and the wishlist stay on the site's own data for now. An order is for one product, as on the old site.
+
+**The server charges the price in the store's database, not the price on this site.** So every perfume needs both sizes in the admin (Products → edit → size options): 50 ml at the 50 ml price and 100 ml at the 100 ml price below. When the chosen size isn't listed there, checkout stops before payment with "The 100 ml size can't be ordered online yet" instead of charging the wrong price (`checkSizeOnSale` in `api.ts`).
+
+### Google sign-in
+
+The sign-in and create-account tabs have a Google button above the email form. It goes through Supabase, so the site needs no Google key of its own. To switch it on:
+
+1. **Google Cloud Console → APIs & Services → Credentials**: create an OAuth client ID of type "Web application".
+   - **Authorized JavaScript origins:** the site's addresses, e.g. `https://meraki-frontend-xi.vercel.app`, `https://merakiblends.com`, `http://localhost:3000`.
+   - **Authorized redirect URI:** `https://<project-ref>.supabase.co/auth/v1/callback` (shown in the Supabase Google provider page).
+   - The OAuth consent screen needs the app name, a support email, the logo, and links to the privacy policy and terms.
+2. **Supabase → Authentication → Sign In / Providers → Google**: turn it on and paste the client ID and client secret. The secret stays in Supabase.
+3. **Supabase → Authentication → URL Configuration → Redirect URLs**: add `https://meraki-frontend-xi.vercel.app/**`, `http://localhost:3000/**` and, later, `https://merakiblends.com/**`.
+
+Google brings the visitor back to `/account/login`, which moves on to My account. A first visit creates the account with the Google name; the address and mobile are asked for at checkout, as for any profile missing them. Until Google is switched on in Supabase, the button says so instead of leaving the site.
 
 ## Sizes, prices and minis packs
 
@@ -62,7 +78,7 @@ Settings (Project → Settings → Environment Variables, then redeploy):
 
 - `NEXT_PUBLIC_ADMIN_URL` (optional): the address of the separate admin app. The sign-in page shows a "Store admin" link to it only when it is set.
 - The chat's optional AI settings, below.
-- Later, the Supabase and Razorpay keys. Only public keys may have a `NEXT_PUBLIC_` prefix; secret keys stay server-only.
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_RAZORPAY_KEY_ID` (see Connecting the backend). Only public keys may have a `NEXT_PUBLIC_` prefix; secret keys stay server-only.
 
 Search engines:
 
@@ -73,7 +89,9 @@ Search engines:
 
 `scripts/scan-images.mjs` lists every picture in `public/` with its width and height in `src/lib/data/available-images.json`. It runs before `dev` and `build`, or with `npm run images`. The site uses the list to skip missing files and to frame pictures by their own shape: product galleries, the Why Meraki craft gallery and the films show whole pictures, so no bottle loses its cap.
 
-Shop cards show each photo whole at one scale, so every bottle is the same size from card to card. Where a photo is narrower than its card, a soft blurred copy of the same photo fills the sides.
+Shop cards (4:5) show every bottle at one scale, sharp to the card's edges. A square perfume photo fills its card and loses a strip of backdrop at each side; the bottle stands in the middle, so it stays whole. A 3:4 minis photo is shown whole, with the card's cream ground in the narrow bands at its sides. A photo of any other shape is shown whole, with a soft blurred copy of itself filling the space around it.
+
+Pictures go through the Next.js image optimizer as WebP at quality 85 by default, 88 for the wide page pictures and 90 for the hero's bottles, the product gallery and the logo (`images.qualities` in `next.config.mjs` lists them). The product photos are 1080 px, so on phones and high-density laptops the largest ones are drawn up to about 1.5 times their pixels; photos of 2000 px or more would be sharp everywhere. The browser-tab and home-screen icons are `src/app/icon.png` and `src/app/apple-icon.png`, cut from the logo's emblem.
 
 Pictures from Supabase are not in that list, so their frames fall back to fixed shapes (square for perfume, 4:5 for minis). Upload photos in those shapes, with the bottle centred and some space above the cap.
 

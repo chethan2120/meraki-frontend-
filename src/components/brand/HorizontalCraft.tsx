@@ -30,7 +30,7 @@ export function HorizontalCraft({ eyebrow, index, title, points }: { eyebrow: st
   };
 
   return (
-    <section className="relative py-24 md:py-32">
+    <section className="relative py-14 md:py-20">
       <div className="container-lux">
         <div className="max-w-2xl">
           <Reveal className="mb-6"><Eyebrow index={index}>{eyebrow}</Eyebrow></Reveal>

@@ -2,16 +2,20 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import clsx from "clsx";
-import type { InputHTMLAttributes } from "react";
+import { useState, type InputHTMLAttributes } from "react";
+import { EyeIcon, EyeOffIcon } from "../ui/Icons";
 
 /**
  * A form field with a small-caps label. `line` (the default) is underlined, and a gold rule
- * draws along it on focus; `box` is a square, bordered field for codes.
+ * draws along it on focus; `box` is a square, bordered field for codes. A password field has an eye
+ * at its end that shows or hides what was typed.
  */
 export function Field({
   label, error, className, hint, variant = "line", ...input
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string | null; hint?: string; variant?: "line" | "box" }) {
   const id = input.id ?? input.name;
+  const secret = input.type === "password";
+  const [shown, setShown] = useState(false);
   return (
     <label htmlFor={id} className={clsx("group/field block", className)}>
       <span className={clsx("field-label transition-colors duration-500 group-focus-within/field:text-ink", error && "!text-danger")}>{label}</span>
@@ -19,9 +23,22 @@ export function Field({
         <input
           id={id}
           {...input}
+          type={secret && shown ? "text" : input.type}
           aria-invalid={!!error}
-          className={clsx("peer", variant === "box" ? "field-box" : "field", error && "!border-danger")}
+          className={clsx("peer", variant === "box" ? "field-box" : "field", error && "!border-danger", secret && "pr-11 [&::-ms-reveal]:hidden")}
         />
+        {secret && (
+          <button
+            type="button"
+            onClick={() => setShown((v) => !v)}
+            aria-label={shown ? "Hide password" : "Show password"}
+            aria-pressed={shown}
+            aria-controls={id}
+            className="absolute right-0 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center text-muted transition-colors duration-300 hover:text-ink focus-visible:text-ink"
+          >
+            {shown ? <EyeOffIcon size={19} /> : <EyeIcon size={19} />}
+          </button>
+        )}
         {variant === "line" && (
           <span
             aria-hidden

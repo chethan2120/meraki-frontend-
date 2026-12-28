@@ -34,7 +34,7 @@ export function LongLasting({ example, index = "03" }: { example: LastingExample
   ];
 
   return (
-    <section className="relative overflow-x-clip py-24 md:py-32">
+    <section className="relative overflow-x-clip py-14 md:py-20">
       <div className="container-lux grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-10">
         {/* the words */}
         <div className="max-w-xl lg:col-span-5 lg:max-w-none">

@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { localStore, saveProfile, type Account } from "./api";
+import {
+  BACKEND_LIVE, getCurrentAccount, loadShippingSettings, localStore, onAccountChange, saveProfile, signOut as endSession, type Account,
+} from "./api";
 import type { PackScent, Product, Profile, ShippingSettings } from "./types";
 
 export interface Toast {
@@ -20,7 +22,8 @@ interface StoreValue {
 
   account: Account | null;
   setAccount: (a: Account | null) => void;
-  updateProfile: (p: Profile) => void;
+  /** Saves the profile and default address; rejects with a message ready to show when the store cannot save it. */
+  updateProfile: (p: Profile) => Promise<void>;
   signOut: () => void;
 
   wishlist: string[];
@@ -54,9 +57,11 @@ export function useStore() {
   return v;
 }
 
-export function StoreProvider({ products, shipping, children }: { products: Product[]; shipping: ShippingSettings; children: ReactNode }) {
+export function StoreProvider({ products, shipping: fixedShipping, children }: { products: Product[]; shipping: ShippingSettings; children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [account, setAccountState] = useState<Account | null>(null);
+  const [liveShipping, setLiveShipping] = useState<ShippingSettings | null>(null);
+  const shipping = liveShipping ?? fixedShipping;
   const [wishMap, setWishMap] = useState<Record<string, string[]>>({});
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -66,28 +71,34 @@ export function StoreProvider({ products, shipping, children }: { products: Prod
   const [checkout, setCheckout] = useState<StoreValue["checkout"]>(null);
   const toastId = useRef(0);
 
+  // Who is signed in: with the store's backend, its session (kept by Supabase in this browser, and
+  // followed across tabs); without it, the sample session in localStorage.
   useEffect(() => {
-    setAccountState(localStore.get<Account | null>("session", null));
     setWishMap(localStore.get<Record<string, string[]>>("wishlists", {}));
-    setReady(true);
+    let alive = true;
+    getCurrentAccount()
+      .then((a) => { if (alive) setAccountState(a); }, () => {})
+      .finally(() => { if (alive) setReady(true); });
+    const stop = onAccountChange((a) => setAccountState(a));
+    void loadShippingSettings().then((s) => { if (alive && s) setLiveShipping(s); });
+    return () => { alive = false; stop(); };
   }, []);
 
   const setAccount = useCallback((a: Account | null) => {
     setAccountState(a);
-    localStore.set("session", a);
+    if (!BACKEND_LIVE) localStore.set("session", a);
   }, []);
 
-  const updateProfile = useCallback((p: Profile) => {
-    setAccountState((a) => {
-      if (!a) return a;
-      const next = { ...a, profile: p };
-      localStore.set("session", next);
-      saveProfile(a.email, p);
-      return next;
-    });
-  }, []);
+  const updateProfile = useCallback(async (p: Profile) => {
+    if (!account) return;
+    const saved = await saveProfile(account.email, p, account.profile);
+    setAccount({ ...account, profile: saved });
+  }, [account, setAccount]);
 
-  const signOut = useCallback(() => setAccount(null), [setAccount]);
+  const signOut = useCallback(() => {
+    setAccount(null);
+    void endSession();
+  }, [setAccount]);
 
   const wishlist = useMemo(() => (account ? wishMap[account.email] ?? [] : []), [account, wishMap]);
 

@@ -62,7 +62,7 @@ export function AvatarPicker({
   );
 }
 
-/** A round portrait, or the member's initials set in italic Bodoni. `framed` adds a gold hairline halo. */
+/** A round portrait, or the member's initials set in the italic serif. `framed` adds a gold hairline halo. */
 export function Avatar({ src, name, size = 56, className, framed }: { src: string | null; name: string; size?: number; className?: string; framed?: boolean }) {
   return (
     <div className={clsx("relative shrink-0", className)} style={{ width: size, height: size }}>

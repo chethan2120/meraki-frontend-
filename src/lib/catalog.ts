@@ -115,6 +115,17 @@ export function candleStyle(p: Product): string | null {
 const inr = new Intl.NumberFormat("en-IN");
 export const formatPrice = (n: number) => `₹${inr.format(Math.round(n))}`;
 
+/**
+ * For money the server charged or will charge (the checkout summary and order totals): whole rupees
+ * look exactly as formatPrice shows them, and paise show when there are any (₹719.20, not ₹719).
+ */
+const inrUpTo2 = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const inrPaise = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const formatAmount = (n: number) => {
+  const r = Math.round(n * 100) / 100;
+  return `₹${Number.isInteger(r) ? inrUpTo2.format(r) : inrPaise.format(r)}`;
+};
+
 export const displayName = (p: Product) => (p.pack_label ? `${p.name} (${p.pack_label})` : p.name);
 
 export const toTitle = (s: string) =>

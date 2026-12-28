@@ -43,7 +43,7 @@ export function PerfumeShowcase({ lists, counts, from }: { lists: Record<TabKey,
   };
 
   return (
-    <section className="relative bg-porcelain py-24 md:py-32">
+    <section className="relative bg-porcelain py-14 md:py-20">
       <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-line" />
       <div className="container-lux">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">

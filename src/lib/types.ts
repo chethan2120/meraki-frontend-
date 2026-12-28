@@ -122,7 +122,12 @@ export interface Profile {
   avatar_url: string | null;
 }
 
-export type OrderStatus = "paid" | "cod_pending" | "packed" | "shipped" | "out_for_delivery" | "delivered" | "cancelled";
+/**
+ * "paid" / "cod_pending" until the parcel moves, then the courier stage. From the store's backend also:
+ * "confirming" (paid, the payment check still finishing), "processing" (being prepared) and "returned".
+ */
+export type OrderStatus =
+  | "paid" | "confirming" | "cod_pending" | "processing" | "packed" | "shipped" | "out_for_delivery" | "delivered" | "cancelled" | "returned";
 
 export interface TrackingEvent {
   at: string;
@@ -158,6 +163,14 @@ export interface Order {
   payment_method: "razorpay" | "cod";
   status: OrderStatus;
   tracking: TrackingEvent[];
+  /** From the store's backend (absent in the sample data): */
+  product_slug?: string;
+  /** ready-to-show wording for `status` */
+  status_label?: string;
+  courier_name?: string | null;
+  awb_code?: string | null;
+  tracking_url?: string | null;
+  expected_delivery?: string | null;
 }
 
 export interface Enquiry {

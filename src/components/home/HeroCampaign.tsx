@@ -12,7 +12,7 @@ import s from "./HeroCampaign.module.css";
 
 const DURATION = 7; // seconds each scene stays while the slideshow plays
 const pad = (n: number) => String(n).padStart(2, "0");
-/** One set of sizes for a studio shot and its blurred halo, so both use the same file. */
+/** One set of sizes for a studio shot and its blurred halo (and one quality, 90), so both use the same file. */
 const FLOAT_SIZES = "(min-width: 1440px) 48vw, (min-width: 1024px) 60vw, (min-width: 640px) 72vw, 94vw";
 type SceneState = "on" | "under" | "off";
 
@@ -222,7 +222,7 @@ function Scene({ scene, index, count, state, first, load }: {
         alt={scene.photo.alt}
         fill
         sizes={sizes}
-        quality={82}
+        quality={90}
         priority={first}
         fetchPriority={first ? "high" : "low"}
         className={s.img}
@@ -255,7 +255,7 @@ function Scene({ scene, index, count, state, first, load }: {
                 mobile={scene.phonePhoto?.src ?? scene.photo.src}
                 alt={scene.photo.alt}
                 sizes="(min-width: 1024px) 125vw, (min-width: 640px) 115vw, 100vw"
-                quality={82}
+                quality={88}
                 priority={first}
                 loading={first ? "eager" : undefined}
                 className={s.img}
@@ -266,7 +266,7 @@ function Scene({ scene, index, count, state, first, load }: {
         {scene.layout === "float" && (
           <>
             <div aria-hidden className={s.halo}>
-              {load && <Image src={scene.photo.src} alt="" fill sizes={FLOAT_SIZES} quality={82} fetchPriority="low" className={s.img} />}
+              {load && <Image src={scene.photo.src} alt="" fill sizes={FLOAT_SIZES} quality={90} fetchPriority="low" className={s.img} />}
             </div>
             <div className={clsx(s.photo, s.box, s.float)}>{photo(FLOAT_SIZES)}</div>
           </>
@@ -275,7 +275,7 @@ function Scene({ scene, index, count, state, first, load }: {
           <>
             {scene.second && load && (
               <div className={s.print + " " + s.printSecond} style={{ "--r2": scene.second.crop.ratio, "--focus2": scene.second.crop.focus } as CSSProperties}>
-                <Image src={scene.second.src} alt={scene.second.alt} fill sizes="(min-width: 1024px) 26vw, 1px" quality={80} loading="lazy" className={s.img} />
+                <Image src={scene.second.src} alt={scene.second.alt} fill sizes="(min-width: 1024px) 26vw, 1px" quality={85} loading="lazy" className={s.img} />
               </div>
             )}
             <div className={clsx(s.photo, s.print, s.printMain)}>{photo("(min-width: 1024px) 30vw, 70vw")}</div>

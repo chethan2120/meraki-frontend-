@@ -15,7 +15,7 @@ import { ArrowRight, WhatsAppIcon } from "../ui/Icons";
  */
 export function BulkOrders({ index, onPage = false }: { index?: string; onPage?: boolean }) {
   return (
-    <section id="bulk" className="relative scroll-mt-28 overflow-x-clip py-24 md:py-32 xl:py-28">
+    <section id="bulk" className="relative scroll-mt-28 overflow-x-clip py-14 md:py-20 xl:py-16">
       <div className="container-lux grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-10">
         <div className="max-w-xl lg:col-span-6 lg:max-w-none xl:col-span-5">
           <Reveal className="mb-6"><Eyebrow index={index}>For companies</Eyebrow></Reveal>

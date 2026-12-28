@@ -31,7 +31,7 @@ export function Reels({ reels, index }: { reels: Reel[]; index?: string }) {
   ];
 
   return (
-    <section ref={ref} className="relative overflow-x-clip py-24 md:py-32">
+    <section ref={ref} className="relative overflow-x-clip py-14 md:py-20">
       {/* the band behind the films */}
       <div aria-hidden className="absolute inset-x-0 top-0 h-[64%] bg-champagne">
         <div className="stripes-soft absolute inset-0" />

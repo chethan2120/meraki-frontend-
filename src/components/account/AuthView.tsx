@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import { useStore } from "@/lib/store";
-import { BACKEND_LIVE, requestSignUpCode, signIn, verifySignUp } from "@/lib/api";
+import { BACKEND_LIVE, googleReturnError, requestSignUpCode, signIn, signInWithGoogle, verifySignUp } from "@/lib/api";
 import type { Profile } from "@/lib/types";
 import { SplitText } from "../motion/SplitText";
 import { Reveal } from "../motion/Reveal";
@@ -14,7 +14,7 @@ import { ImageReveal, Parallax } from "../motion/Parallax";
 import { ArtImage } from "../ui/ArtImage";
 import { PreviewNote as BackendPreviewNote } from "../ui/PreviewNote";
 import { Eyebrow } from "../ui/SectionHeading";
-import { ArrowLeft, ArrowRight } from "../ui/Icons";
+import { ArrowLeft, ArrowRight, GoogleIcon } from "../ui/Icons";
 import { Field, Notice, Spinner } from "./Field";
 import { AvatarPicker } from "./AvatarPicker";
 
@@ -168,6 +168,56 @@ export function AuthView() {
   );
 }
 
+/* ---------------- Google ---------------- */
+
+/**
+ * Continue with Google: one tap signs in, or creates the account on a first visit. Google sends
+ * the visitor back to this page, which moves on to My account once the session is in. If Google
+ * comes back without signing in (cancelled, or switched off), the reason shows under the button.
+ */
+function GoogleButton({ label }: { label: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const e = googleReturnError();
+    if (!e) return;
+    setError(e);
+    history.replaceState(null, "", window.location.pathname); // so a refresh doesn't show it again
+  }, []);
+
+  const go = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await signInWithGoogle(`${window.location.origin}/account/login`);
+    } catch (x) {
+      setError((x as Error).message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <button type="button" onClick={go} disabled={busy} className="btn btn-outline w-full !tracking-[0.18em]">
+        {busy ? <><Spinner /> Opening Google</> : <><GoogleIcon size={18} /> {label}</>}
+      </button>
+      <AnimatePresence>{error && <Notice tone="error">{error}</Notice>}</AnimatePresence>
+    </div>
+  );
+}
+
+/** A hairline with a word in the middle, between Google and the email form. */
+function OrRule({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-4" role="separator">
+      <span aria-hidden className="h-px flex-1 bg-line" />
+      <span className="text-[0.62rem] font-semibold uppercase tracking-[0.26em] text-muted">{children}</span>
+      <span aria-hidden className="h-px flex-1 bg-line" />
+    </div>
+  );
+}
+
 /* ---------------- Sign in ---------------- */
 
 function SignInForm() {
@@ -200,6 +250,8 @@ function SignInForm() {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-8">
+      <GoogleButton label="Continue with Google" />
+      <OrRule>or sign in with email</OrRule>
       <Field label="Email" name="signin-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
       <div>
         <Field label="Password" name="signin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
@@ -257,7 +309,13 @@ function CreateAccount() {
       return;
     }
     setBusy(true);
-    await requestSignUpCode(email);
+    try {
+      await requestSignUpCode(email, profile); // the same email carries the code and a sign-in link
+    } catch (x) {
+      setBusy(false);
+      setErrors({ email: (x as Error).message });
+      return;
+    }
     setBusy(false);
     setStep(useLink ? "link" : "code");
   };
@@ -279,14 +337,23 @@ function CreateAccount() {
 
   const resend = async () => {
     setResent(false);
-    await requestSignUpCode(email);
-    setResent(true);
+    setCodeError(null);
+    try {
+      await requestSignUpCode(email, profile);
+      setResent(true);
+    } catch (x) {
+      setCodeError((x as Error).message);
+    }
   };
 
   return (
     <AnimatePresence mode="wait">
       {step === "details" && (
         <motion.form key="details" onSubmit={sendCode} noValidate initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.45, ease }} className="space-y-10">
+          <div className="space-y-8">
+            <GoogleButton label="Sign up with Google" />
+            <OrRule>or create an account with email</OrRule>
+          </div>
           <div className="border border-line bg-porcelain p-5 sm:p-6">
             <AvatarPicker value={avatar} name={profile.full_name} onChange={setAvatar} size={76} label="Profile photo (optional)" hint="JPG, PNG or WebP, up to 2 MB. Uploaded after your email is verified." />
           </div>

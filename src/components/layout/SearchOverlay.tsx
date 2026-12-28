@@ -18,7 +18,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const curtain = [0.76, 0, 0.24, 1] as const;
 
 /**
- * Search, as a full page of paper drawn down over the site: one large Bodoni line to type
+ * Search, as a full page of paper drawn down over the site: one large serif line to type
  * into, suggestions set as an index, and the matches as photographs on their own colour.
  */
 export function SearchOverlay() {

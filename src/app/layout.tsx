@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Manrope } from "next/font/google";
+import { Fraunces, Jost } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
@@ -26,8 +26,13 @@ const FAILSAFE_JS =
 const NOSCRIPT_CSS =
   '<style>[style*="opacity:0"]{opacity:1!important}[style*="clip-path:inset"]{clip-path:none!important}[style*="transform:translate"]{transform:none!important}[data-preloader]{display:none!important}</style>';
 
-const bodoni = Bodoni_Moda({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-bodoni", display: "swap" });
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+/**
+ * Fraunces for headings and product names: a warm, full-bodied serif with an expressive italic
+ * (its "soft" axis rounds the edges a touch). Jost for text, labels and buttons: a clean geometric
+ * sans in the Futura tradition of fashion and perfume houses.
+ */
+const fraunces = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz", "SOFT"], variable: "--font-serif", display: "swap" });
+const jost = Jost({ subsets: ["latin"], variable: "--font-text", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(business.url),
@@ -37,7 +42,7 @@ export const metadata: Metadata = {
   },
   description:
     "Eau de parfum for him and for her in 100 ml and 50 ml, made with fine perfume oils that last up to 36 hours, and 10 ml minis in packs you fill. From Meraki Blends, Nagpur, delivered across India, with cash on delivery available.",
-  icons: { icon: "/brand/logo.webp" },
+  // the tab and home-screen icons are app/icon.png and app/apple-icon.png (the emblem from the logo)
   openGraph: {
     siteName: "Meraki Blends",
     type: "website",
@@ -53,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const products = await getProducts();
   const shipping = getShippingSettings();
   return (
-    <html lang="en-IN" className={`${bodoni.variable} ${manrope.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${fraunces.variable} ${jost.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: FAILSAFE_JS }} />
         <noscript dangerouslySetInnerHTML={{ __html: NOSCRIPT_CSS }} />

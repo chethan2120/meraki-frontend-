@@ -35,7 +35,7 @@ export function SoapCandle({ soaps, candles, soapCount, candleCount, index = "05
   };
 
   return (
-    <section className="relative bg-champagne py-24 md:py-32">
+    <section className="relative bg-champagne py-14 md:py-20">
       <div aria-hidden className="stripes-soft pointer-events-none absolute inset-y-0 right-0 hidden w-[38%] opacity-70 lg:block" />
       <div className="container-lux relative">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">

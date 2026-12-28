@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import { useStore } from "@/lib/store";
-import { getOrders } from "@/lib/api";
-import { formatPrice, relatedProducts, signaturePicks } from "@/lib/catalog";
+import { getOrders, watchOrders } from "@/lib/api";
+import { formatAmount, relatedProducts, signaturePicks } from "@/lib/catalog";
 import { lookFor } from "@/lib/data/style";
 import type { Order, OrderStatus, Profile } from "@/lib/types";
 import { SplitText } from "../motion/SplitText";
@@ -37,7 +37,7 @@ export function AccountView() {
   const router = useRouter();
   const lenis = useLenis();
   const [active, setActive] = useState(SECTIONS[0].id);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<Order[] | null>(null); // null until the first list arrives
 
   useEffect(() => {
     if (ready && !account) router.replace("/account/login");
@@ -45,16 +45,16 @@ export function AccountView() {
 
   // Orders, kept fresh: courier updates arrive without a refresh.
   const email = account?.email;
-  const load = useCallback(() => { if (email) setOrders(getOrders(email)); }, [email]);
   useEffect(() => {
     if (!email) return;
-    load();
-    // TODO(supabase): replace polling with a realtime subscription.
-    const t = setInterval(load, 20000);
-    const onStorage = (e: StorageEvent) => e.key === "meraki:orders" && load();
-    window.addEventListener("storage", onStorage);
-    return () => { clearInterval(t); window.removeEventListener("storage", onStorage); };
-  }, [email, load]);
+    let alive = true;
+    getOrders(email).then(
+      (list) => { if (alive) setOrders(list); },
+      () => { if (alive) setOrders((o) => o ?? []); },
+    );
+    const stop = watchOrders(setOrders, email);
+    return () => { alive = false; stop(); };
+  }, [email]);
 
   // Land on #account-orders / #account-wishlist once the page has content.
   useEffect(() => {
@@ -89,7 +89,7 @@ export function AccountView() {
     else el.scrollIntoView({ behavior: "smooth" });
   };
 
-  if (!ready || !account) {
+  if (!ready || !account || !orders) {
     return (
       <div className="container-lux grid min-h-[60vh] place-items-center" role="status" aria-label="Loading">
         <span className="relative block h-px w-28 overflow-hidden bg-line">
@@ -193,17 +193,20 @@ function Stat({ k, v }: { k: string; v: number }) {
 
 const STATUS: Record<OrderStatus, { label: string; dot: string }> = {
   paid: { label: "Paid", dot: "#a6803f" },
+  confirming: { label: "Paid", dot: "#a6803f" },
   cod_pending: { label: "Cash on delivery", dot: "#a6803f" },
+  processing: { label: "Being prepared", dot: "#a6803f" },
   packed: { label: "Packed", dot: "#6a5591" },
   shipped: { label: "Shipped", dot: "#2f5f86" },
   out_for_delivery: { label: "Out for delivery", dot: "#2f5f86" },
   delivered: { label: "Delivered", dot: "#496348" },
   cancelled: { label: "Cancelled", dot: "#9b3b2e" },
+  returned: { label: "Returned", dot: "#9b3b2e" },
 };
 
 const STAGES = ["Ordered", "Packed", "Shipped", "Out for delivery", "Delivered"];
 const stageIndex = (s: OrderStatus) =>
-  ({ paid: 0, cod_pending: 0, packed: 1, shipped: 2, out_for_delivery: 3, delivered: 4, cancelled: 0 })[s];
+  ({ paid: 0, confirming: 0, cod_pending: 0, processing: 0, packed: 1, shipped: 2, out_for_delivery: 3, delivered: 4, cancelled: 0, returned: 0 })[s] ?? 0;
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
@@ -257,7 +260,7 @@ function OrdersSection({ orders }: { orders: Order[] }) {
 }
 
 function StatusTag({ status }: { status: OrderStatus }) {
-  const st = STATUS[status];
+  const st = STATUS[status] ?? STATUS.paid;
   return (
     <span className="inline-flex items-center gap-2 border border-line-strong px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.22em] text-ink">
       <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: st.dot }} />
@@ -270,7 +273,7 @@ function OrderCard({ order: o, delay = 0, compact }: { order: Order; delay?: num
   const { products } = useStore();
   const [open, setOpen] = useState(!compact);
   const stage = stageIndex(o.status);
-  const cancelled = o.status === "cancelled";
+  const cancelled = o.status === "cancelled" || o.status === "returned";
   const slug = products.find((p) => p.id === o.product_id)?.slug;
   const tint = slug ? lookFor(slug).tint : undefined;
 
@@ -289,7 +292,7 @@ function OrderCard({ order: o, delay = 0, compact }: { order: Order; delay?: num
             {o.pack_scents?.length ? <p className="mt-1 text-[0.78rem] leading-snug text-ink-soft">{packText(o.pack_scents)}</p> : null}
           </div>
           <div className="shrink-0 text-right">
-            <p className="font-display text-[1.3rem] leading-none tabular-nums text-ink sm:text-[1.55rem]">{formatPrice(o.total)}</p>
+            <p className="font-display text-[1.3rem] leading-none tabular-nums text-ink sm:text-[1.55rem]">{formatAmount(o.total)}</p>
             <p className="mt-1.5 text-[0.72rem] text-muted">{o.payment_method === "cod" ? "Cash on delivery" : "Paid online"}</p>
           </div>
           <span className="hidden h-10 w-10 shrink-0 place-items-center border border-line text-ink sm:grid">
@@ -320,12 +323,12 @@ function OrderCard({ order: o, delay = 0, compact }: { order: Order; delay?: num
 
                   {/* Totals */}
                   <dl className="self-start bg-porcelain p-5 text-[0.88rem] sm:p-6">
-                    <Row k="Product price" v={formatPrice(o.price)} />
-                    {o.discount > 0 && <Row k="Discount" v={`− ${formatPrice(o.discount)}`} />}
-                    <Row k="Shipping" v={o.shipping ? formatPrice(o.shipping) : "Free"} />
+                    <Row k="Product price" v={formatAmount(o.price)} />
+                    {o.discount > 0 && <Row k="Discount" v={`− ${formatAmount(o.discount)}`} />}
+                    <Row k="Shipping" v={o.shipping ? formatAmount(o.shipping) : "Free"} />
                     <div className="mt-3 flex items-baseline justify-between border-t border-line pt-4">
                       <dt className="text-[0.62rem] font-semibold uppercase tracking-[0.26em] text-ink">Total</dt>
-                      <dd className="font-display text-[1.6rem] leading-none tabular-nums text-ink">{formatPrice(o.total)}</dd>
+                      <dd className="font-display text-[1.6rem] leading-none tabular-nums text-ink">{formatAmount(o.total)}</dd>
                     </div>
                   </dl>
                 </div>
@@ -450,19 +453,28 @@ function ProfileSection() {
   const [p, setP] = useState<Profile>(account!.profile);
   const [errors, setErrors] = useState<Partial<Record<keyof Profile, string>>>({});
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => setP(account!.profile), [account]);
 
   const set = (k: keyof Profile) => (e: React.ChangeEvent<HTMLInputElement>) => { setSaved(false); setP({ ...p, [k]: e.target.value }); };
 
-  const save = (e: React.FormEvent) => {
+  const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const err = validateProfile(p);
     setErrors(err);
-    if (Object.keys(err).length) return;
-    updateProfile(p);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 6000);
+    if (Object.keys(err).length || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await updateProfile(p); // a new or removed photo is uploaded or removed here too
+      setSaved(true);
+      setTimeout(() => setSaved(false), 6000);
+    } catch (x) {
+      setSaveError((x as Error).message);
+    }
+    setSaving(false);
   };
 
   return (
@@ -496,6 +508,7 @@ function ProfileSection() {
             <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center">
               <button type="submit" className="btn btn-primary shrink-0">Save profile</button>
               <AnimatePresence>{saved && <Notice tone="success"><strong className="font-semibold">Saved.</strong> Your profile and default address are updated.</Notice>}</AnimatePresence>
+              <AnimatePresence>{saveError && <Notice tone="error">{saveError}</Notice>}</AnimatePresence>
             </div>
           </div>
         </form>

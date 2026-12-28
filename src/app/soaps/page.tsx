@@ -58,7 +58,7 @@ export default async function SoapsPage() {
       />
 
       {/* 01 · What to expect */}
-      <section className="container-lux py-24 md:py-36">
+      <section className="container-lux py-14 md:py-20">
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
             <div className="frame-marks">
@@ -89,7 +89,7 @@ export default async function SoapsPage() {
       </section>
 
       {/* 02 · Find yours */}
-      <section className="border-y border-line bg-porcelain py-24 md:py-36">
+      <section className="border-y border-line bg-porcelain py-14 md:py-20">
         <div className="container-lux">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
             <SectionHeading index="02" eyebrow="Find yours" title="By skin *type*" size="t-1" className="lg:col-span-7" />
@@ -104,7 +104,7 @@ export default async function SoapsPage() {
       </section>
 
       {/* 03 · From the range */}
-      <section className="container-lux py-24 md:py-36">
+      <section className="container-lux py-14 md:py-20">
         <SectionHeading
           index="03"
           eyebrow="From the range"

@@ -1,25 +1,26 @@
 /**
  * The storefront's single doorway to data.
  *
- * Today every function returns the sample data from the brief, or simulates the
- * backend in the browser. When Supabase is connected, replace each body with the
- * matching query or server function; the signatures and field names stay the same.
+ * The catalogue and page content are the sample data from the brief. The browser-side actions
+ * (accounts, coupons, checkout, orders, enquiries) call the store's backend through
+ * lib/meraki-backend.ts once its settings are set (NEXT_PUBLIC_SUPABASE_URL and
+ * NEXT_PUBLIC_SUPABASE_ANON_KEY); until then they simulate it in the browser, as before.
  */
 import { products } from "./data/products";
 import { isLiveProduct, linksToLiveType } from "./catalog";
 import { categoryTiles, coupons, heroSlides, homepageMedia, pageHeroes, shippingSettings } from "./data/site";
-import type { Coupon, Enquiry, Order, PageHeroSlide, PageKey, Product, Profile, ShippingSettings } from "./types";
+import type { Coupon, Enquiry, Order, PackScent, PageHeroSlide, PageKey, Product, Profile, ShippingSettings } from "./types";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * False while the browser-side actions below only simulate the backend: an order is neither
- * charged nor sent to the store, a contact message is not delivered and no email goes out. The
- * checkout, the contact form and the account pages then say so in a "Preview" note
- * (components/ui/PreviewNote). Set it to true once createOrder, submitEnquiry and the sign-in
- * functions call Supabase and Razorpay.
+ * True once the store's backend settings are set: the same test as isBackendConfigured in
+ * lib/meraki-backend.ts, written out here because that file runs in the browser only and server
+ * components read this one. While false, the browser-side actions below only simulate the backend
+ * (no order is charged or sent to the store, no message is delivered, no email goes out) and the
+ * checkout, the contact form and the account pages say so in a "Preview" note (components/ui/PreviewNote).
  */
-export const BACKEND_LIVE = false;
+export const BACKEND_LIVE = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim());
 
 /* ---------- catalogue (server-readable) ---------- */
 
@@ -66,12 +67,29 @@ export function getPageHero(page: PageKey): PageHeroSlide[] {
   return pageHeroes[page]?.length ? pageHeroes[page] : pageHeroes.default;
 }
 
-/** TODO(supabase): read the shipping settings row. */
+/**
+ * The shipping settings for pages drawn on the server (the footer, the assistant) and the first
+ * paint. In the browser the store replaces them with the live ones (loadShippingSettings below).
+ */
 export function getShippingSettings(): ShippingSettings {
   return shippingSettings;
 }
 
-/* ---------- browser-side actions (simulated) ---------- */
+/* ---------- browser-side actions ---------- */
+
+type Backend = typeof import("./meraki-backend");
+let backendModule: Promise<Backend> | null = null;
+
+/**
+ * The connector, or null while the backend is not set up (or on the server). It is loaded on first
+ * use, so Supabase's library stays out of the first page load and out of server components.
+ */
+async function backend(): Promise<Backend | null> {
+  if (!BACKEND_LIVE || typeof window === "undefined") return null;
+  backendModule ??= import("./meraki-backend");
+  const b = await backendModule;
+  return b.isBackendConfigured ? b : null;
+}
 
 const store = {
   get<T>(k: string, d: T): T {
@@ -89,15 +107,24 @@ const store = {
 };
 export { store as localStore };
 
-/** TODO(supabase): insert into enquiries (source, subject, product, name, email, phone, message). */
+/** Saves a message for the store (Admin → Enquiries). */
 export async function submitEnquiry(e: Enquiry): Promise<void> {
+  const b = await backend();
+  if (b) {
+    return b.saveEnquiry({
+      source: e.source, subject: e.subject, product_name: e.product ?? null,
+      name: e.name, email: e.email, phone: e.phone || null, message: e.message || null,
+    });
+  }
   await wait(900);
   const all = store.get<Enquiry[]>("enquiries", []);
   store.set("enquiries", [...all, { ...e, created_at: new Date().toISOString() }]);
 }
 
-/** TODO(supabase): look up an active coupon by code. */
+/** Checks a coupon code: the coupon, or null when it is wrong or switched off. */
 export async function validateCoupon(code: string): Promise<Coupon | null> {
+  const b = await backend();
+  if (b) return b.validateCoupon(code);
   await wait(500);
   return coupons.find((c) => c.is_active && c.code.toLowerCase() === code.trim().toLowerCase()) ?? null;
 }
@@ -107,8 +134,91 @@ export interface Account {
   profile: Profile;
 }
 
-/** TODO(supabase): auth.signInWithPassword */
+type BackendProfile = import("./meraki-backend").Profile;
+
+/** The backend keeps "no photo" as an empty address; the storefront as null. */
+const fromBackend = (a: { email: string; profile: BackendProfile }): Account => ({
+  email: a.email,
+  profile: { ...a.profile, avatar_url: a.profile.avatar_url || null },
+});
+/** A profile without its photo, for the calls that save the details only. */
+const detailsOnly = (p: Profile): Omit<Profile, "avatar_url"> => ({
+  full_name: p.full_name, mobile: p.mobile, address_line1: p.address_line1, address_line2: p.address_line2,
+  city: p.city, state: p.state, pincode: p.pincode, country: p.country,
+});
+
+/** The photo the picker holds (a data: address) as a file to upload. */
+async function photoFile(dataUrl: string): Promise<File> {
+  const blob = await (await fetch(dataUrl)).blob();
+  return new File([blob], "avatar", { type: blob.type });
+}
+
+/** The signed-in account when a page loads, or null. */
+export async function getCurrentAccount(): Promise<Account | null> {
+  const b = await backend();
+  if (b) {
+    const a = await b.getCurrentAccount();
+    return a && fromBackend(a);
+  }
+  return store.get<Account | null>("session", null);
+}
+
+/** Calls back when the customer signs in or out, also in another tab. Returns a function that stops it. */
+export function onAccountChange(callback: (account: Account | null) => void): () => void {
+  let stop: (() => void) | null = null;
+  let stopped = false;
+  void backend().then((b) => {
+    if (b && !stopped) stop = b.onAccountChange((a) => callback(a && fromBackend(a)));
+  });
+  return () => {
+    stopped = true;
+    stop?.();
+  };
+}
+
+/**
+ * Sign in, or create an account, with Google. Supabase sends the visitor to Google and back to
+ * `returnTo`, where the session is picked up; a first visit creates the account. The Google client
+ * ID and secret live in Supabase (Authentication → Providers → Google), never in this site.
+ */
+export async function signInWithGoogle(returnTo: string): Promise<void> {
+  const b = await backend();
+  if (!b) throw new Error("Google sign-in works once the store's backend is connected. Until then, please use email and password.");
+  // Ask Supabase first whether Google is switched on, so nobody lands on a bare error page.
+  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim().replace(/\/+$/, "");
+  const key = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
+  const settings = (await fetch(`${base}/auth/v1/settings`, { headers: { apikey: key } })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)) as { external?: { google?: boolean } } | null;
+  if (settings?.external && settings.external.google !== true) {
+    throw new Error("Google sign-in isn't switched on for the store yet. Please use email and password for now.");
+  }
+  const { error } = await b.getSupabase().auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: returnTo, queryParams: { prompt: "select_account" } },
+  });
+  if (error) throw new Error(error.message || "Could not open Google sign-in. Please try again.");
+}
+
+/** The message Google sign-in left in the address when it came back without signing in, or null. */
+export function googleReturnError(): string | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  new URLSearchParams(window.location.search).forEach((v, k) => params.set(k, v));
+  const code = params.get("error");
+  if (!code) return null;
+  if (code === "access_denied") return "Google sign-in was cancelled. Try again, or use email and password.";
+  return (params.get("error_description") ?? "").replace(/\+/g, " ") || "Google sign-in didn't finish. Please try again.";
+}
+
+export async function signOut(): Promise<void> {
+  const b = await backend();
+  if (b) await b.signOut();
+}
+
 export async function signIn(email: string, password: string): Promise<Account> {
+  const b = await backend();
+  if (b) return fromBackend(await b.signIn(email, password));
   await wait(700);
   const users = store.get<Record<string, { password: string; profile: Profile }>>("users", {});
   const u = users[email.toLowerCase()];
@@ -116,14 +226,30 @@ export async function signIn(email: string, password: string): Promise<Account> 
   return { email: email.toLowerCase(), profile: u.profile };
 }
 
-/** TODO(supabase): auth.signUp (sends the email code). */
-export async function requestSignUpCode(email: string): Promise<void> {
+/** Create account, step 1: emails the code (the same email has a sign-in link). The profile keeps the name and mobile. */
+export async function requestSignUpCode(email: string, profile?: Profile): Promise<void> {
+  const b = await backend();
+  if (b) return b.sendSignUpCode(email, profile && detailsOnly(profile));
   await wait(800);
   void email;
 }
 
-/** TODO(supabase): auth.verifyOtp, then insert the profile. */
+/** Create account, step 2: checks the code, sets the password and saves the profile; then the photo is uploaded. */
 export async function verifySignUp(email: string, password: string, code: string, profile: Profile): Promise<Account> {
+  const b = await backend();
+  if (b) {
+    const account = fromBackend(await b.completeSignUp(email, password, code, detailsOnly(profile)));
+    if (profile.avatar_url?.startsWith("data:")) {
+      try {
+        const url = await b.uploadAvatar(await photoFile(profile.avatar_url));
+        await b.saveProfile(account.email, { ...detailsOnly(account.profile), avatar_url: url });
+        account.profile = { ...account.profile, avatar_url: url };
+      } catch {
+        // The account is ready; the photo can be added again in My account → Profile.
+      }
+    }
+    return account;
+  }
   await wait(800);
   if (!/^\d{6}(\d{2})?$/.test(code)) throw new Error("Enter the 6 or 8 digit code from your email.");
   const users = store.get<Record<string, { password: string; profile: Profile }>>("users", {});
@@ -132,16 +258,22 @@ export async function verifySignUp(email: string, password: string, code: string
   return { email: email.toLowerCase(), profile };
 }
 
-/** TODO(supabase): auth.resetPasswordForEmail / verifyOtp / updateUser */
+/** Forgot password: email a code, check it, set the new password (which signs out). */
 export async function requestResetCode(email: string) {
+  const b = await backend();
+  if (b) return b.sendPasswordResetCode(email);
   await wait(800);
   void email;
 }
 export async function verifyResetCode(code: string) {
+  const b = await backend();
+  if (b) return b.verifyPasswordResetCode(code);
   await wait(600);
   if (!/^\d{6}(\d{2})?$/.test(code)) throw new Error("Enter the 6 or 8 digit code from your email.");
 }
 export async function updatePassword(email: string, password: string) {
+  const b = await backend();
+  if (b) return b.setNewPassword(email, password);
   await wait(700);
   const users = store.get<Record<string, { password: string; profile: Profile }>>("users", {});
   if (users[email.toLowerCase()]) {
@@ -150,23 +282,142 @@ export async function updatePassword(email: string, password: string) {
   }
 }
 
-export function saveProfile(email: string, profile: Profile) {
+/**
+ * Saves the profile and default address, and returns it as saved. A new photo (a data: address from
+ * the picker) is uploaded first and saved as its address; a photo taken away (`previous` had one) is
+ * removed and saved as "".
+ */
+export async function saveProfile(email: string, profile: Profile, previous?: Profile): Promise<Profile> {
+  const b = await backend();
+  if (b) {
+    let photo = profile.avatar_url ?? "";
+    if (photo.startsWith("data:")) photo = await b.uploadAvatar(await photoFile(photo));
+    else if (!photo && previous?.avatar_url) await b.removeAvatar();
+    await b.saveProfile(email, { ...detailsOnly(profile), avatar_url: photo });
+    return { ...profile, avatar_url: photo || null };
+  }
   const users = store.get<Record<string, { password: string; profile: Profile }>>("users", {});
   if (users[email]) {
     users[email].profile = profile;
     store.set("users", users);
   }
+  return profile;
 }
 
+const REQUIRED: [keyof Profile, string][] = [
+  ["full_name", "Full name"], ["mobile", "Mobile"], ["address_line1", "Address line 1"],
+  ["city", "City"], ["state", "State"], ["pincode", "PIN code"],
+];
+
+/** Labels of the profile fields still needed before paying (an empty list: ready). */
+export async function checkoutMissingFields(profile: Profile): Promise<string[]> {
+  const b = await backend();
+  if (b) return b.missingCheckoutFields(detailsOnly(profile));
+  return REQUIRED.filter(([k]) => !String(profile[k] ?? "").trim()).map(([, l]) => l);
+}
+
+let liveShipping: Promise<ShippingSettings | null> | null = null;
+
+/** Shipping fee and cash-on-delivery rules from Admin → Shipping, loaded once per visit (null while the backend is not set up). */
+export function loadShippingSettings(): Promise<ShippingSettings | null> {
+  liveShipping ??= backend()
+    .then((b) => (b ? b.getShippingSettings() : null))
+    .catch(() => {
+      liveShipping = null; // try again next time
+      return null;
+    });
+  return liveShipping;
+}
+
+/* Minis packs: the backend keeps each chosen perfume as a line such as "2 × SCARLET". */
+const packLine = (l: PackScent) => (l.qty > 1 ? `${l.qty} × ${l.name}` : l.name);
+function packScent(line: string): PackScent {
+  const m = line.match(/^(\d+)\s*[×x]\s*(.+)$/);
+  const name = (m ? m[2] : line).trim();
+  const qty = m ? Number(m[1]) : 1;
+  return { product_id: products.find((p) => p.name.toLowerCase() === name.toLowerCase())?.id ?? "", name, qty };
+}
+
+/** An order from the backend in the storefront's shape. Product pictures stay the site's own. */
+function toOrder(o: import("./meraki-backend").Order): Order {
+  const local = products.find((p) => p.slug === o.product_slug) ?? products.find((p) => p.id === o.product_id);
+  return {
+    id: o.id,
+    order_number: o.order_number,
+    created_at: o.created_at,
+    product_id: local?.id ?? o.product_id ?? "",
+    product_slug: o.product_slug,
+    product_name: o.product_name,
+    product_image: local?.image_url ?? o.product_image ?? "",
+    size_label: o.size_label || null,
+    pack_scents: o.pack_scents.length ? o.pack_scents.map(packScent) : null,
+    price: o.price,
+    discount: o.discount,
+    shipping: o.shipping,
+    total: o.total,
+    payment_method: o.payment_method,
+    status: o.status,
+    status_label: o.status_label,
+    tracking: o.tracking.map((t) => ({ at: t.at, label: t.label, ...(t.location ? { location: t.location } : {}) })),
+    courier_name: o.courier_name,
+    awb_code: o.awb_code,
+    tracking_url: o.tracking_url,
+    expected_delivery: o.expected_delivery,
+  };
+}
+
+export type OrderInput = Omit<Order, "id" | "order_number" | "created_at" | "status" | "tracking"> & { coupon_code?: string | null };
+
 /**
- * TODO(supabase): call the create-checkout-order function, open Razorpay with its
- * order id, then call verify-payment. Simulated here: the order is recorded as paid.
+ * Places the order. With the backend: "razorpay" opens Razorpay and resolves once paid and checked;
+ * "cod" places it straight away. The server prices it, so the returned `total` is what was charged.
+ * Throws the backend's error: `dismissed` when Razorpay was closed without paying, code
+ * "profile_incomplete" with `missing` when address fields are needed. Simulated without it.
  */
-export async function createOrder(email: string, o: Omit<Order, "id" | "order_number" | "created_at" | "status" | "tracking">): Promise<Order> {
+/**
+ * The store's database must list the size the customer chose. When a product has only one size there,
+ * the connector uses that size whatever was picked, so a 100 ml order would be charged the 50 ml price.
+ * Stop before payment instead, with a message the checkout shows.
+ */
+async function checkSizeOnSale(b: Backend, slug: string | undefined, sizeLabel: string | null) {
+  const ml = Number(sizeLabel?.match(/(\d+(?:\.\d+)?)\s*ml\b/i)?.[1]);
+  if (!slug || !ml) return;
+  const { data } = await b.getSupabase().from("products").select("size_ml,size_options").eq("slug", slug).maybeSingle();
+  if (!data) return; // the connector reports a missing product itself
+  const options = Array.isArray(data.size_options) ? (data.size_options as { ml?: unknown }[]) : [];
+  const sizes = [data.size_ml, ...options.map((x) => x?.ml)].map(Number);
+  if (!sizes.includes(ml)) {
+    throw new b.BackendError("size_not_found", `The ${ml} ml size can't be ordered online yet. Please choose another size, or message us on WhatsApp.`);
+  }
+}
+
+export async function createOrder(email: string, o: OrderInput): Promise<Order> {
+  const b = await backend();
+  if (b) {
+    const slug = products.find((p) => p.id === o.product_id)?.slug;
+    await checkSizeOnSale(b, slug, o.size_label);
+    const order = await b.placeOrder(email, {
+      product_id: o.product_id,
+      product_slug: slug,
+      product_name: o.product_name,
+      product_image: o.product_image,
+      size_label: o.size_label,
+      pack_scents: o.pack_scents?.length ? o.pack_scents.map(packLine) : null,
+      price: o.price,
+      discount: o.discount,
+      shipping: o.shipping,
+      total: o.total,
+      payment_method: o.payment_method,
+      coupon_code: o.coupon_code ?? null,
+    });
+    return toOrder(order);
+  }
   await wait(1400);
   const now = new Date();
+  const rest: Partial<OrderInput> = { ...o };
+  delete rest.coupon_code; // the sample keeps no coupons on its orders
   const order: Order = {
-    ...o,
+    ...(rest as Omit<OrderInput, "coupon_code">),
     id: crypto.randomUUID(),
     order_number: `MB${now.getFullYear().toString().slice(2)}${String(Math.floor(Math.random() * 90000) + 10000)}`,
     created_at: now.toISOString(),
@@ -179,6 +430,35 @@ export async function createOrder(email: string, o: Omit<Order, "id" | "order_nu
   return order;
 }
 
-export function getOrders(email: string): Order[] {
+/** The signed-in customer's orders, newest first, with courier tracking. */
+export async function getOrders(email: string): Promise<Order[]> {
+  const b = await backend();
+  if (b) return (await b.listOrders(email)).map(toOrder);
   return store.get<Record<string, Order[]>>("orders", {})[email] ?? [];
+}
+
+/**
+ * Calls back with the fresh order list whenever an order changes (payment confirmed, courier booked,
+ * shipped, delivered). Returns a function that stops it. Without the backend it rereads this
+ * browser's sample orders when another tab changes them, and every 20 seconds.
+ */
+export function watchOrders(onChange: (orders: Order[]) => void, email: string): () => void {
+  let stop: (() => void) | null = null;
+  let stopped = false;
+  void backend().then((b) => {
+    if (stopped) return;
+    if (b) {
+      stop = b.watchOrders((list) => onChange(list.map(toOrder)));
+      return;
+    }
+    const reread = () => onChange(store.get<Record<string, Order[]>>("orders", {})[email] ?? []);
+    const t = setInterval(reread, 20000);
+    const onStorage = (e: StorageEvent) => e.key === "meraki:orders" && reread();
+    window.addEventListener("storage", onStorage);
+    stop = () => { clearInterval(t); window.removeEventListener("storage", onStorage); };
+  });
+  return () => {
+    stopped = true;
+    stop?.();
+  };
 }

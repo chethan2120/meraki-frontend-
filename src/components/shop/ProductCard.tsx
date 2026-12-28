@@ -12,9 +12,10 @@ import { WishHeart } from "./WishHeart";
 
 /**
  * A product, gallery style. The photograph sits in a fixed frame (4:5 unless told otherwise), so
- * nothing moves while it loads, over a pale ground of its own colour. Every photo is shown whole and
- * at the same scale (see CardPhoto), so the bottles in a grid line up at one size, caps and all.
- * On hover or keyboard focus the photo eases in a touch and the second photo develops over it; that
+ * nothing moves while it loads, over a pale ground of its own colour. Every photo shows its product
+ * whole and at the same scale (see CardPhoto), so the bottles in a grid line up at one size, caps and all.
+ * On hover or keyboard focus the photo eases in a touch (3%, which keeps in view the caps that sit
+ * just below the top of a card the photo fills) and the second photo develops over it; that
  * second photo is only fetched once the card is first pointed at, so a grid of cards loads one
  * picture each.
  * Below: the name set like the label, the pack, the size and family beside the price (on a phone,
@@ -29,12 +30,29 @@ const frameShape = (ratio: string) => {
   return m ? +m[1] / +m[2] : ratio.includes("aspect-square") ? 1 : 0.8;
 };
 
+/** The most a wide photo may lose at each side to fill its card (backdrop beside a bottle that stands
+ *  in the middle). A tall photo is never cut: caps and the front row of a pack sit near its edges. */
+const FILL_SIDE = 0.125;
+/** Bands this narrow beside a tall photo take the card's own ground, not a blurred copy. */
+const PLAIN_BAND = 0.04;
+
+/** `sizes` for a picture drawn `k` times wider than its box: each width in it grows by `k`. */
+function widen(sizes: string, k: number) {
+  if (k <= 1.01) return sizes;
+  return sizes
+    .split(",")
+    .map((part) => part.replace(/(\d+(?:\.\d+)?)(vw|px)\s*$/, (_, n: string, unit: string) => `${unit === "px" ? Math.ceil(+n * k) : +(+n * k).toFixed(1)}${unit}`))
+    .join(",");
+}
+
 /**
- * A product photo, whole, at one scale on every card. The photo is fitted inside the frame, never
- * cropped. Where its shape differs from the frame's (a square perfume shot in a 4:5 card, a 3:4 pack
- * of minis), the space left is filled with the same photo, enlarged and blurred, and the photo's edge
- * melts into it. So each bottle shows with its cap, at the same size, with the same room around it.
- * The blurred copy asks for the same `sizes`, so it is the same file: no second download.
+ * A product photo at one scale on every card, sharp to its edges.
+ * A wide photo close to the card's shape fills it: a square perfume shot in a 4:5 card loses a strip
+ * of backdrop at each side, and the bottle, standing in the middle, shows whole from cap to base. It is
+ * drawn wider than the card then, so `sizes` asks for that width.
+ * Any other photo is fitted whole. Narrow bands beside a tall photo (a 3:4 pack of minis on its cream
+ * backdrop) take the card's own ground; other bands a copy of the photo, enlarged and blurred, so its
+ * colours carry on (the same file: no second download). Either way the photo's edge melts into them.
  * A photo whose shape is not known here (a backend URL, until it is scanned) is fitted the same way,
  * without the melted edge.
  */
@@ -42,9 +60,17 @@ function CardPhoto({ src, alt, sizes, priority, tone, frame }: {
   src: string; alt: string; sizes: string; priority?: boolean; tone?: string; frame: number;
 }) {
   const r = imageRatio(src);
+  if (r != null && r >= frame && (1 - frame / r) / 2 <= FILL_SIDE) {
+    return (
+      <div className="relative h-full w-full overflow-hidden" style={{ backgroundColor: tone ?? "var(--color-champagne)" }}>
+        <SmartImage src={src} alt={alt} sizes={widen(sizes, r / frame)} priority={priority} tone="transparent" className="h-full w-full" />
+      </div>
+    );
+  }
   // the photo's box as a share of the frame: full width (bands above and below) or full height (bands at the sides)
   const fit = r == null ? null : r >= frame ? { w: 1, h: frame / r } : { w: r / frame, h: 1 };
   const banded = !fit || fit.w < 0.99 || fit.h < 0.99;
+  const plain = !!fit && fit.h === 1 && (1 - fit.w) / 2 <= PLAIN_BAND;
   // a short melt: the caps of the closest-cropped photos sit 3% below their top edge
   const melt = fit && banded
     ? fit.h < 1
@@ -53,7 +79,7 @@ function CardPhoto({ src, alt, sizes, priority, tone, frame }: {
     : undefined;
   return (
     <div className="relative h-full w-full overflow-hidden" style={{ backgroundColor: tone ?? "var(--color-champagne)" }}>
-      {banded && imageExists(src) && (
+      {banded && !plain && imageExists(src) && (
         <Image src={src} alt="" aria-hidden fill sizes={sizes} className="img-develop scale-125 object-cover opacity-90 blur-xl saturate-[1.08]" />
       )}
       <div
@@ -66,6 +92,18 @@ function CardPhoto({ src, alt, sizes, priority, tone, frame }: {
       </div>
     </div>
   );
+}
+
+/**
+ * What a perfume smells like, in a few words, for the card's hover label: one note from the top,
+ * the heart and the base, or the "Vibe" words of its description when it has no notes (DVYN's
+ * notes are mood words, so it uses them as its vibe).
+ */
+function scentWords(p: Product): { label: string; words: string[] } | null {
+  const notes = [p.notes_top[0], p.notes_heart[0], p.notes_base[0]].filter(Boolean) as string[];
+  if (notes.length && p.slug !== "sunshine-in-a-bottle") return { label: "Notes", words: notes };
+  const vibe = p.short_description.match(/Vibe:\s*(.+?)(?:\s+Best For:|$)/i)?.[1].split("•").map((w) => w.trim()).filter(Boolean);
+  return vibe?.length ? { label: "Vibe", words: vibe.slice(0, 3) } : null;
 }
 
 export function ProductCard({
@@ -81,6 +119,7 @@ export function ProductCard({
   const also = otherSizes(p);
   const wake = () => setWarm(true);
   const frame = frameShape(ratio);
+  const scent = perfume ? scentWords(p) : null;
 
   return (
     <article className={clsx("group relative", className)} onPointerEnter={wake} onFocus={wake}>
@@ -88,7 +127,7 @@ export function ProductCard({
         <div className={clsx("relative overflow-hidden bg-porcelain", ratio)}>
           <div
             className={clsx(
-              "absolute inset-0 transition-transform duration-[1200ms] ease-[var(--ease-lux)] group-hover:scale-[1.04] group-has-[:focus-visible]:scale-[1.04]",
+              "absolute inset-0 transition-transform duration-[1200ms] ease-[var(--ease-lux)] group-hover:scale-[1.03] group-has-[:focus-visible]:scale-[1.03]",
               soldOut && "grayscale-[40%]",
             )}
           >
@@ -101,6 +140,19 @@ export function ProductCard({
           )}
           {/* a hairline keeps pale photos from melting into the page */}
           <span aria-hidden className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-ink/[0.06]" />
+
+          {/* on pointer devices, the scent rises into view in the perfume's own colour */}
+          {scent && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-3 bottom-3 hidden translate-y-3 opacity-0 transition-[opacity,transform] duration-500 ease-[var(--ease-lux)] group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)]:block"
+            >
+              <div className="px-4 py-3 text-paper shadow-[0_14px_30px_-14px_rgb(0_0_0/0.5)]" style={{ backgroundColor: look.mood }}>
+                <p className="text-[0.55rem] font-semibold uppercase tracking-[0.28em] opacity-75">{scent.label}</p>
+                <p className="mt-1 font-display text-[1rem] italic leading-snug">{scent.words.join(" · ")}</p>
+              </div>
+            </div>
+          )}
 
 
           {/* a hairline that draws along the foot of the photo */}

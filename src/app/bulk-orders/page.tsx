@@ -32,7 +32,7 @@ export default function BulkOrdersPage() {
 
       <BulkOrders onPage />
 
-      <section className="border-t border-line bg-porcelain py-24 md:py-32">
+      <section className="border-t border-line bg-porcelain py-14 md:py-20">
         <div className="container-lux grid gap-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
             <SectionHeading eyebrow="How it works" title="Three *steps*" />

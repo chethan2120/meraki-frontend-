@@ -9,7 +9,7 @@ import { SmartImage } from "@/components/ui/SmartImage";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { SplitText } from "@/components/motion/SplitText";
 import { Reveal } from "@/components/motion/Reveal";
-import { ImageReveal, Parallax } from "@/components/motion/Parallax";
+import { ImageReveal } from "@/components/motion/Parallax";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { CountUp } from "@/components/brand/CountUp";
 import { WordBand } from "@/components/brand/WordBand";
@@ -26,10 +26,11 @@ const figures = [
   { to: 100, suffix: "%", label: "Women-driven company." },
 ];
 
+/** Each value as an illustration with a bottle of Scarlet (4:5 pictures, shown whole in a 4:5 frame). */
 const values = [
-  { title: "Passion", text: "Made with love.", image: "/images/values/passion.webp", alt: "An illustration of a woman adding drops of oil to a Meraki bottle" },
-  { title: "Creativity", text: "Artful blending.", image: "/images/values/creativity.webp", alt: "An illustration of a woman smelling a scent strip over her notebooks" },
-  { title: "Authenticity", text: "True to you.", image: "/images/values/authenticity.webp", alt: "An illustration of a woman unwrapping a Meraki gift box" },
+  { title: "Passion", text: "Made with love.", image: "/images/values/passion-scarlet.webp", alt: "An illustration of a woman adding drops of oil to a bottle of Scarlet", href: "/product/seductive" },
+  { title: "Creativity", text: "Artful blending.", image: "/images/values/creativity-scarlet.webp", alt: "An illustration of a woman smelling a scent strip beside a bottle of Scarlet on her books", href: "/product/seductive" },
+  { title: "Authenticity", text: "True to you.", image: "/images/values/authenticity-scarlet.webp", alt: "An illustration of a woman unpacking a bottle of Scarlet from its gift box", href: "/product/seductive" },
 ];
 
 export default async function StoryPage() {
@@ -47,7 +48,7 @@ export default async function StoryPage() {
       />
 
       {/* 01 · The founder */}
-      <section className="container-lux py-24 md:py-36">
+      <section className="container-lux py-14 md:py-20">
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
           <div className="film-cap lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
             <div className="frame-marks">
@@ -90,8 +91,8 @@ export default async function StoryPage() {
       </section>
 
       {/* 02 · The name */}
-      <section className="relative overflow-x-clip bg-champagne pb-24 pt-16 md:pb-36 md:pt-24">
-        <WordBand words={["Passion", "Creativity", "Authenticity"]} className="mb-16 md:mb-24" />
+      <section className="relative overflow-x-clip bg-champagne pb-14 pt-12 md:pb-20 md:pt-16">
+        <WordBand words={["Passion", "Creativity", "Authenticity"]} className="mb-10 md:mb-14" />
 
         <div className="container-lux">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-10">
@@ -107,19 +108,19 @@ export default async function StoryPage() {
             </Reveal>
           </div>
 
-          <ol className="mt-20 grid gap-14 sm:grid-cols-3 sm:gap-6 md:mt-24 lg:gap-10">
+          <ol className="mt-12 grid gap-12 sm:grid-cols-3 sm:gap-6 md:mt-14 lg:gap-10">
             {values.map((v, i) => (
-              <li key={v.title} className={clsx("group", i === 1 && "sm:mt-16", i === 2 && "sm:mt-32")}>
-                <ImageReveal delay={i * 0.12} className="relative aspect-[4/5] overflow-hidden">
-                  <Parallax speed={0.05} className="absolute inset-[-6%_0]">
+              <li key={v.title} className={clsx("group", i === 1 && "sm:mt-10", i === 2 && "sm:mt-20")}>
+                <Link href={v.href} className="block" aria-label={`${v.title}: ${v.alt}`}>
+                  <ImageReveal delay={i * 0.12} className="relative aspect-[4/5] overflow-hidden">
                     <SmartImage
                       src={v.image}
                       alt={v.alt}
-                      sizes="(max-width: 640px) 112vw, 36vw"
-                      className="h-full w-full transition-transform duration-[1600ms] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
+                      sizes="(max-width: 640px) 100vw, 34vw"
+                      className="h-full w-full transition-transform duration-[1600ms] ease-[var(--ease-lux)] group-hover:scale-[1.03]"
                     />
-                  </Parallax>
-                </ImageReveal>
+                  </ImageReveal>
+                </Link>
                 <Reveal delay={0.1 + i * 0.12} className="mt-7 grid grid-cols-[2.6rem_1fr] border-t border-ink/15 pt-6">
                   <span aria-hidden className="pt-1.5 font-display text-[1.05rem] italic leading-none text-gold">{["I", "II", "III"][i]}</span>
                   <div>
@@ -134,7 +135,7 @@ export default async function StoryPage() {
       </section>
 
       {/* 03 · Our promise */}
-      <section className="container-lux py-24 md:py-40">
+      <section className="container-lux py-16 md:py-24">
         <div className="mx-auto max-w-5xl text-center">
           <Reveal className="mb-12"><Eyebrow index="03" center>Our promise</Eyebrow></Reveal>
           <figure>

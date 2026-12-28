@@ -19,7 +19,7 @@ const curtain = [0.76, 0, 0.24, 1] as const;
 
 /**
  * The phone and tablet menu: a full page of paper drawn across the site, the house's links
- * set large in Bodoni and numbered like an index. Tablets also get a portrait at the side.
+ * set large in the serif and numbered like an index. Tablets also get a portrait at the side.
  */
 export function MobileMenu() {
   const { menuOpen, setMenuOpen, account, signOut, openChat } = useStore();
@@ -56,7 +56,7 @@ export function MobileMenu() {
               {/* bar, in step with the masthead */}
               <div className="grid h-[68px] shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-line">
                 <span className="eyebrow eyebrow-ink">Menu</span>
-                <Logo className="h-[44px]" />
+                <Logo className="h-[44px]" sizes="96px" />
                 <button onClick={() => setMenuOpen(false)} className="-mr-1 grid h-11 w-11 place-items-center justify-self-end border border-line-strong text-ink transition-colors duration-500 hover:bg-ink hover:text-paper" aria-label="Close menu">
                   <CloseIcon size={20} />
                 </button>
