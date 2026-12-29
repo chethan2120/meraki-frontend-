@@ -176,28 +176,120 @@ export function onAccountChange(callback: (account: Account | null) => void): ()
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Google sign-in                                                      */
+/* ------------------------------------------------------------------ */
+/*
+ * Google is one more way into the store's existing accounts (Supabase Auth), not a second login system.
+ *
+ *  - "button": Google's own "Continue with Google" button (Google Identity Services) hands the page a
+ *    signed ID token. signInWithGoogleIdToken sends it to Supabase Auth over HTTPS, which checks it on
+ *    the server (Google's signature, audience = our client ID, issuer, expiry, and the one-time nonce)
+ *    before it signs anyone in. Needs NEXT_PUBLIC_GOOGLE_CLIENT_ID.
+ *  - "redirect": without that ID, Supabase takes the visitor to Google and back (signInWithGoogle).
+ *  - "off": no backend, or Google not switched on in Supabase: no Google button shows at all.
+ *
+ * Either way Supabase keeps Google's user ID (`sub`) on the account, makes the account on a first
+ * visit, and adds Google to an existing account with the same (verified) email instead of a second one.
+ * The Google client secret lives only in Supabase (Authentication → Providers → Google).
+ */
+const GOOGLE_CLIENT_ID = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "").trim();
+export const googleClientId = () => GOOGLE_CLIENT_ID;
+
+export type GoogleMode = "button" | "redirect" | "off";
+let googleModeCheck: Promise<GoogleMode> | null = null;
+
+export function googleMode(): Promise<GoogleMode> {
+  googleModeCheck ??= (async (): Promise<GoogleMode> => {
+    if (!BACKEND_LIVE || typeof window === "undefined") return "off";
+    const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim().replace(/\/+$/, "");
+    const key = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
+    const settings = (await fetch(`${base}/auth/v1/settings`, { headers: { apikey: key } })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)) as { external?: { google?: boolean } } | null;
+    if (!settings) {
+      googleModeCheck = null; // ask again next time
+      return "off";
+    }
+    if (settings.external?.google !== true) return "off";
+    return GOOGLE_CLIENT_ID ? "button" : "redirect";
+  })();
+  return googleModeCheck;
+}
+
+/** Supabase's answer, in words for the customer. */
+function googleMessage(raw = ""): string {
+  const m = raw.toLowerCase();
+  if (m.includes("not enabled") || m.includes("unsupported provider")) return "Google sign-in isn't switched on for the store yet. Please use email and password for now.";
+  if (m.includes("expired")) return "Your Google sign-in expired before it finished. Please try again.";
+  if (m.includes("audience")) return "Google sign-in isn't set up for this address yet. Please use email and password for now.";
+  if (m.includes("nonce") || m.includes("invalid") || m.includes("signature")) return "We couldn't verify that Google sign-in. Please try again.";
+  return "Google sign-in didn't finish. Please try again, or use email and password.";
+}
+
 /**
- * Sign in, or create an account, with Google. Supabase sends the visitor to Google and back to
- * `returnTo`, where the session is picked up; a first visit creates the account. The Google client
- * ID and secret live in Supabase (Authentication → Providers → Google), never in this site.
+ * Signs in with the ID token from Google's button. `nonce` is the raw value whose SHA-256 the button
+ * was given, so Supabase can tell this token was made for this page and not replayed.
+ */
+export async function signInWithGoogleIdToken(token: string, nonce: string): Promise<Account> {
+  const b = await backend();
+  if (!b) throw new Error("Google sign-in works once the store's backend is connected. Until then, please use email and password.");
+  const { data, error } = await b.getSupabase().auth.signInWithIdToken({ provider: "google", token, nonce });
+  if (error || !data.session) throw new Error(googleMessage(error?.message));
+  await fillProfileFromGoogle(b);
+  const a = await b.getCurrentAccount();
+  if (!a) throw new Error(googleMessage());
+  return fromBackend(a);
+}
+
+/**
+ * After a Google sign-in: the name and photo Google gave fill the customer's profile where it is
+ * still empty (a first visit), never over anything the customer saved themselves.
+ */
+async function fillProfileFromGoogle(b: Backend) {
+  try {
+    const { data } = await b.getSupabase().auth.getUser();
+    const user = data.user;
+    if (!user?.identities?.some((i) => i.provider === "google")) return;
+    const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string; avatar_url?: string; picture?: string };
+    const name = (meta.full_name || meta.name || "").trim();
+    const picture = (meta.avatar_url || meta.picture || "").trim();
+    const profile = await b.getProfile();
+    if (!profile) return;
+    const fill: { full_name?: string; avatar_url?: string } = {};
+    if (!profile.full_name?.trim() && name) fill.full_name = name;
+    if (!profile.avatar_url?.trim() && /^https:\/\//.test(picture)) fill.avatar_url = picture;
+    if (Object.keys(fill).length) await b.saveProfile(null, { ...profile, ...fill });
+  } catch {
+    /* the profile can be completed in My account */
+  }
+}
+
+/** Set just before the redirect sign-in leaves for Google, so the return can finish the profile. */
+export const GOOGLE_REDIRECT_FLAG = "meraki:google-redirect";
+
+/** Back from the redirect sign-in: completes the profile from Google and returns the account. */
+export async function finishGoogleRedirect(): Promise<Account | null> {
+  const b = await backend();
+  if (!b) return null;
+  await fillProfileFromGoogle(b);
+  const a = await b.getCurrentAccount();
+  return a && fromBackend(a);
+}
+
+/**
+ * The redirect sign-in: Supabase sends the visitor to Google and back to `returnTo`, where the
+ * session is picked up from the address.
  */
 export async function signInWithGoogle(returnTo: string): Promise<void> {
   const b = await backend();
   if (!b) throw new Error("Google sign-in works once the store's backend is connected. Until then, please use email and password.");
-  // Ask Supabase first whether Google is switched on, so nobody lands on a bare error page.
-  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim().replace(/\/+$/, "");
-  const key = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
-  const settings = (await fetch(`${base}/auth/v1/settings`, { headers: { apikey: key } })
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null)) as { external?: { google?: boolean } } | null;
-  if (settings?.external && settings.external.google !== true) {
-    throw new Error("Google sign-in isn't switched on for the store yet. Please use email and password for now.");
-  }
+  if ((await googleMode()) === "off") throw new Error(googleMessage("not enabled"));
   const { error } = await b.getSupabase().auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: returnTo, queryParams: { prompt: "select_account" } },
   });
-  if (error) throw new Error(error.message || "Could not open Google sign-in. Please try again.");
+  if (error) throw new Error(googleMessage(error.message));
 }
 
 /** The message Google sign-in left in the address when it came back without signing in, or null. */
@@ -208,7 +300,7 @@ export function googleReturnError(): string | null {
   const code = params.get("error");
   if (!code) return null;
   if (code === "access_denied") return "Google sign-in was cancelled. Try again, or use email and password.";
-  return (params.get("error_description") ?? "").replace(/\+/g, " ") || "Google sign-in didn't finish. Please try again.";
+  return googleMessage((params.get("error_description") ?? "").replace(/\+/g, " "));
 }
 
 export async function signOut(): Promise<void> {

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import { useStore } from "@/lib/store";
-import { BACKEND_LIVE, googleReturnError, requestSignUpCode, signIn, signInWithGoogle, verifySignUp } from "@/lib/api";
+import { BACKEND_LIVE, GOOGLE_REDIRECT_FLAG, finishGoogleRedirect, requestSignUpCode, signIn, verifySignUp, type Account } from "@/lib/api";
+import { nextAfterSignIn } from "@/lib/pendingCheckout";
 import type { Profile } from "@/lib/types";
 import { SplitText } from "../motion/SplitText";
 import { Reveal } from "../motion/Reveal";
@@ -14,9 +15,10 @@ import { ImageReveal, Parallax } from "../motion/Parallax";
 import { ArtImage } from "../ui/ArtImage";
 import { PreviewNote as BackendPreviewNote } from "../ui/PreviewNote";
 import { Eyebrow } from "../ui/SectionHeading";
-import { ArrowLeft, ArrowRight, GoogleIcon } from "../ui/Icons";
+import { ArrowLeft, ArrowRight } from "../ui/Icons";
 import { Field, Notice, Spinner } from "./Field";
 import { AvatarPicker } from "./AvatarPicker";
+import { GoogleSignIn } from "./GoogleSignIn";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 type Tab = "signin" | "create";
@@ -88,14 +90,39 @@ export function AuthShell({ image, wide, alt, plate, children }: { image: string
   );
 }
 
+/**
+ * After any sign-in: keep the account, say so, and go on to the page in `?next=` (back to checkout
+ * when the visitor came from Buy now), else My account.
+ */
+function useFinishSignIn() {
+  const { setAccount, toast } = useStore();
+  const router = useRouter();
+  return useCallback((acc: Account) => {
+    setAccount(acc);
+    const first = acc.profile.full_name.trim().split(/\s+/)[0];
+    toast({ title: "Signed in", body: first ? `Welcome, ${first}.` : "Welcome to Meraki Blends." });
+    router.replace(nextAfterSignIn());
+  }, [setAccount, toast, router]);
+}
+
 export function AuthView() {
   const { ready, account } = useStore();
   const router = useRouter();
+  const finish = useFinishSignIn();
   const [tab, setTab] = useState<Tab>("signin");
+  const leaving = useRef(false);
 
+  // Already signed in, or just back from Google's redirect sign-in: move on.
   useEffect(() => {
-    if (ready && account) router.replace("/account");
-  }, [ready, account, router]);
+    if (!ready || !account || leaving.current) return;
+    leaving.current = true;
+    if (sessionStorage.getItem(GOOGLE_REDIRECT_FLAG)) {
+      sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG);
+      void finishGoogleRedirect().then((a) => finish(a ?? account), () => finish(account));
+    } else {
+      router.replace(nextAfterSignIn());
+    }
+  }, [ready, account, router, finish]);
 
   return (
     <AuthShell
@@ -168,44 +195,7 @@ export function AuthView() {
   );
 }
 
-/* ---------------- Google ---------------- */
-
-/**
- * Continue with Google: one tap signs in, or creates the account on a first visit. Google sends
- * the visitor back to this page, which moves on to My account once the session is in. If Google
- * comes back without signing in (cancelled, or switched off), the reason shows under the button.
- */
-function GoogleButton({ label }: { label: string }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const e = googleReturnError();
-    if (!e) return;
-    setError(e);
-    history.replaceState(null, "", window.location.pathname); // so a refresh doesn't show it again
-  }, []);
-
-  const go = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await signInWithGoogle(`${window.location.origin}/account/login`);
-    } catch (x) {
-      setError((x as Error).message);
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <button type="button" onClick={go} disabled={busy} className="btn btn-outline w-full !tracking-[0.18em]">
-        {busy ? <><Spinner /> Opening Google</> : <><GoogleIcon size={18} /> {label}</>}
-      </button>
-      <AnimatePresence>{error && <Notice tone="error">{error}</Notice>}</AnimatePresence>
-    </div>
-  );
-}
+/* ---------------- Google (GoogleSignIn.tsx) ---------------- */
 
 /** A hairline with a word in the middle, between Google and the email form. */
 function OrRule({ children }: { children: ReactNode }) {
@@ -221,8 +211,7 @@ function OrRule({ children }: { children: ReactNode }) {
 /* ---------------- Sign in ---------------- */
 
 function SignInForm() {
-  const { setAccount } = useStore();
-  const router = useRouter();
+  const finish = useFinishSignIn();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
@@ -239,9 +228,7 @@ function SignInForm() {
     setBusy(true);
     setFormError(null);
     try {
-      const acc = await signIn(email, password);
-      setAccount(acc);
-      router.push("/account");
+      finish(await signIn(email, password));
     } catch (x) {
       setFormError((x as Error).message);
       setBusy(false);
@@ -250,8 +237,7 @@ function SignInForm() {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-8">
-      <GoogleButton label="Continue with Google" />
-      <OrRule>or sign in with email</OrRule>
+      <GoogleSignIn context="signin" onSignedIn={finish} rule={<OrRule>or sign in with email</OrRule>} />
       <Field label="Email" name="signin-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
       <div>
         <Field label="Password" name="signin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
@@ -278,8 +264,7 @@ function Rule() {
 }
 
 function CreateAccount() {
-  const { setAccount } = useStore();
-  const router = useRouter();
+  const finish = useFinishSignIn();
   const [step, setStep] = useState<"details" | "code" | "link">("details");
   const [profile, setProfile] = useState<Profile>(emptyProfile);
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -326,9 +311,7 @@ function CreateAccount() {
     setCodeError(null);
     try {
       // The photo is attached once the email is verified.
-      const acc = await verifySignUp(email, password, code.trim(), { ...profile, avatar_url: avatar });
-      setAccount(acc);
-      router.push("/account");
+      finish(await verifySignUp(email, password, code.trim(), { ...profile, avatar_url: avatar }));
     } catch (x) {
       setCodeError((x as Error).message);
       setBusy(false);
@@ -350,10 +333,7 @@ function CreateAccount() {
     <AnimatePresence mode="wait">
       {step === "details" && (
         <motion.form key="details" onSubmit={sendCode} noValidate initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.45, ease }} className="space-y-10">
-          <div className="space-y-8">
-            <GoogleButton label="Sign up with Google" />
-            <OrRule>or create an account with email</OrRule>
-          </div>
+          <GoogleSignIn context="signup" onSignedIn={finish} rule={<OrRule>or create an account with email</OrRule>} />
           <div className="border border-line bg-porcelain p-5 sm:p-6">
             <AvatarPicker value={avatar} name={profile.full_name} onChange={setAvatar} size={76} label="Profile photo (optional)" hint="JPG, PNG or WebP, up to 2 MB. Uploaded after your email is verified." />
           </div>

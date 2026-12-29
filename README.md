@@ -46,16 +46,24 @@ Products, pictures and the wishlist stay on the site's own data for now. An orde
 
 ### Google sign-in
 
-The sign-in and create-account tabs have a Google button above the email form. It goes through Supabase, so the site needs no Google key of its own. To switch it on:
+Google is one more way into the store's own accounts (Supabase Auth), not a separate login system.
 
-1. **Google Cloud Console → APIs & Services → Credentials**: create an OAuth client ID of type "Web application".
-   - **Authorized JavaScript origins:** the site's addresses, e.g. `https://meraki-frontend-xi.vercel.app`, `https://merakiblends.com`, `http://localhost:3000`.
-   - **Authorized redirect URI:** `https://<project-ref>.supabase.co/auth/v1/callback` (shown in the Supabase Google provider page).
-   - The OAuth consent screen needs the app name, a support email, the logo, and links to the privacy policy and terms.
-2. **Supabase → Authentication → Sign In / Providers → Google**: turn it on and paste the client ID and client secret. The secret stays in Supabase.
-3. **Supabase → Authentication → URL Configuration → Redirect URLs**: add `https://meraki-frontend-xi.vercel.app/**`, `http://localhost:3000/**` and, later, `https://merakiblends.com/**`.
+- **How it works.** With `NEXT_PUBLIC_GOOGLE_CLIENT_ID` set, the sign-in and create-account tabs show Google's own "Continue with Google" button (Google Identity Services). Google hands the page a signed ID token, which goes to Supabase Auth over HTTPS. Supabase checks Google's signature, the audience (our client ID), the issuer, the expiry and a one-time nonce before it signs anyone in. Without the client ID, the site's button sends the visitor to Google and back through Supabase instead. While Google is off in Supabase, no Google button shows at all (`googleMode` in `api.ts`).
+- **Accounts.** A first Google sign-in creates the account. Supabase keeps Google's user ID (`sub`) with it, and an existing account with the same email gets Google added instead of a second account. The Google name and photo fill the profile where it is still empty.
+- **Sessions.** Supabase's short-lived access token (renewed automatically) is sent as a bearer header to the store's server functions, which check it before any order is made. The database lets each customer read only their own profile and orders. A session that has ended shows "Please sign in again" at checkout.
+- **Checkout.** Browsing needs no account; paying does. Buy now while signed out keeps the choice (product, size, minis-pack perfumes) through sign-in and reopens checkout with it afterwards (`pendingCheckout.ts`).
 
-Google brings the visitor back to `/account/login`, which moves on to My account. A first visit creates the account with the Google name; the address and mobile are asked for at checkout, as for any profile missing them. Until Google is switched on in Supabase, the button says so instead of leaving the site.
+To switch it on:
+
+1. **Google Cloud Console → APIs & Services → OAuth consent screen**: app name "Meraki Blends", support email, logo, and links to `/privacy-policy` and `/terms`. Scopes: only the defaults (`openid`, `email`, `profile`). Publish the app, so any Google account can sign in.
+2. **Credentials → Create credentials → OAuth client ID → Web application**:
+   - **Authorized JavaScript origins:** `https://meraki-frontend-xi.vercel.app`, `http://localhost:3000` and `http://localhost`. Add `https://merakiblends.com` and `https://www.merakiblends.com` when the domain moves.
+   - **Authorized redirect URI:** `https://<project-ref>.supabase.co/auth/v1/callback` (for the redirect fallback).
+3. **Supabase → Authentication → Sign In / Providers → Google**: turn it on and paste the client ID and client secret. The secret stays there and nowhere else.
+4. **Supabase → Authentication → URL Configuration**: set the Site URL to the live address and add `https://meraki-frontend-xi.vercel.app/**`, `http://localhost:3000/**` and, later, `https://merakiblends.com/**` to the redirect URLs.
+5. **Vercel → Settings → Environment Variables**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` = the client ID, for Production and Preview. Then redeploy. Locally, the same line goes in `.env.local`.
+
+Preview deployments get their own address each time, which Google does not accept as an origin. Test Google on the production address or on localhost.
 
 ## Sizes, prices and minis packs
 

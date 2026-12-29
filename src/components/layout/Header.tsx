@@ -10,6 +10,7 @@ import { linksToLiveType } from "@/lib/catalog";
 import { Logo } from "../ui/Logo";
 import { BagIcon, ChevronDown, HeartIcon, MenuIcon, SearchIcon, UserIcon, ArrowRight } from "../ui/Icons";
 import { SmartImage } from "../ui/SmartImage";
+import { Avatar } from "../account/AvatarPicker";
 
 export const shopLinks = [
   { label: "For him", href: "/shop?collection=men" },
@@ -44,6 +45,10 @@ const megaCards = [
  * fashion house. It condenses as the page scrolls (the mark eases smaller; the bar's height never
  * changes), steps aside while reading downward, and returns on the way back up.
  *
+ * Its own touches: the logo's foil shine, a soft gold light that follows the pointer across the bar,
+ * a small gold spark over the link under the pointer and the current page's, and a gold trail along
+ * the foot of the bar that fills as the page is read.
+ *
  * The shop menu opens on hover, or from the small arrow button beside "Shop all" (keyboard:
  * Enter or Space opens it and moves into it; Escape closes it and returns to the button; leaving
  * the header closes it).
@@ -51,7 +56,7 @@ const megaCards = [
 export function Header() {
   const { wishlist, setSearchOpen, setMenuOpen, account } = useStore();
   const pathname = usePathname();
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
   const reduce = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -97,6 +102,14 @@ export function Header() {
     setViaKeys(e.detail === 0); // a click made with Enter or Space carries no pointer detail
     setMega((m) => !m);
   };
+  // the gold light: its position is written straight onto the bar, so moving the pointer re-renders nothing
+  const moveLight = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--gx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--gy", `${e.clientY - r.top}px`);
+    e.currentTarget.dataset.lit = "1";
+  };
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href.split(/[?#]/)[0]));
 
   return (
@@ -109,8 +122,10 @@ export function Header() {
       }}
     >
       <div
+        onPointerMove={moveLight}
+        onPointerLeave={(e) => { delete e.currentTarget.dataset.lit; }}
         className={clsx(
-          "relative border-b transition-[background-color,border-color,box-shadow] duration-500",
+          "header-bar relative border-b transition-[background-color,border-color,box-shadow] duration-500",
           scrolled || mega ? "border-line bg-paper/[0.94] backdrop-blur-xl" : "border-transparent bg-paper",
           // the soft shadow only while the bar is on screen, so none shows above the page when it steps aside
           (scrolled || mega) && !hidden && "shadow-[0_12px_32px_-24px_rgb(42_27_20/0.45)]",
@@ -119,7 +134,8 @@ export function Header() {
         {/* one row: four links · the mark · two links and the icons (search beside the wishlist).
             The row keeps its height when the page scrolls (only the mark eases smaller),
             so nothing below it ever jumps. */}
-        <div className="mx-auto grid h-[76px] w-full max-w-[2400px] grid-cols-[1fr_auto_1fr] items-center px-4 lg:px-[calc(var(--gutter)*0.4+0.5rem)] xl:h-[100px]">
+        <span aria-hidden className="header-glow" />
+        <div className="relative mx-auto grid h-[76px] w-full max-w-[2400px] grid-cols-[1fr_auto_1fr] items-center px-4 lg:px-[calc(var(--gutter)*0.4+0.5rem)] xl:h-[100px]">
           <div className="flex min-w-0 items-center justify-between gap-4">
             <div className="flex items-center">
               <button onClick={() => setMenuOpen(true)} className="-ml-2.5 grid h-11 w-11 place-items-center text-ink xl:hidden" aria-label="Open menu">
@@ -132,8 +148,8 @@ export function Header() {
           <Logo
             priority
             className={clsx(
-              "h-[60px] origin-center transition-transform duration-700 ease-[var(--ease-lux)] xl:h-[84px]",
-              scrolled ? "scale-[0.8]" : "scale-100",
+              "h-[64px] origin-center transition-transform duration-700 ease-[var(--ease-lux)] xl:h-[92px]",
+              scrolled ? "scale-[0.85]" : "scale-100",
             )}
           />
 
@@ -156,10 +172,20 @@ export function Header() {
                 </AnimatePresence>
               </IconBtn>
               <IconBtn label="My orders" href="/account#account-orders"><BagIcon /></IconBtn>
-              <IconBtn label={account ? "My account" : "Sign in"} href={account ? "/account" : "/account/login"} className="-mr-2.5 hidden md:grid"><UserIcon /></IconBtn>
+              <IconBtn label={account ? "My account" : "Sign in"} href={account ? "/account" : "/account/login"} className="-mr-2.5 hidden md:grid">
+                {/* signed in: the customer's photo, or their initials */}
+                {account ? <Avatar src={account.profile.avatar_url || null} name={account.profile.full_name || account.email} size={30} className="xl:scale-110" /> : <UserIcon />}
+              </IconBtn>
             </div>
           </div>
         </div>
+
+        {/* the scent trail: fills as the page is read */}
+        <motion.span
+          aria-hidden
+          style={{ scaleX: scrollYProgress }}
+          className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] origin-left bg-[linear-gradient(90deg,var(--color-gold-light),var(--color-gold)_55%,var(--color-gold-deep))]"
+        />
 
         {/* a light veil over the page while the shop panel is open; a click on it closes the panel */}
         <AnimatePresence>
@@ -234,6 +260,10 @@ export function Header() {
         .nav-link::after{content:"";position:absolute;left:50%;right:50%;bottom:.4rem;height:1px;background:var(--color-gold);transition:left .6s var(--ease-lux),right .6s var(--ease-lux)}
         .nav-link:hover::after,.nav-link:focus-visible::after,.nav-link.is-active::after{left:0;right:0}
         .nav-link:focus-visible{outline:none;color:var(--color-ink)}
+        .nav-link::before{content:"";position:absolute;left:50%;top:-.15rem;width:9px;height:9px;margin-left:-4.5px;background:var(--color-gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);transform:scale(0) rotate(-90deg);transition:transform .6s var(--ease-lux)}
+        .nav-link:hover::before,.nav-link:focus-visible::before,.nav-link.is-active::before{transform:scale(1) rotate(0)}
+        .header-glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .7s var(--ease-lux);background:radial-gradient(240px circle at var(--gx,50%) var(--gy,50%),rgb(216 193 148/.3),rgb(216 193 148/.08) 45%,transparent 70%)}
+        .header-bar[data-lit] > .header-glow{opacity:1}
       `}</style>
     </motion.header>
   );

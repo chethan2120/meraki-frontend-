@@ -71,7 +71,7 @@ export function Avatar({ src, name, size = 56, className, framed }: { src: strin
         <AnimatePresence mode="wait">
           {src ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <motion.img key={src.slice(-24)} src={src} alt="" className="h-full w-full object-cover" initial={{ opacity: 0, scale: 1.1 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} />
+            <motion.img key={src.slice(-24)} src={src} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" initial={{ opacity: 0, scale: 1.1 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} />
           ) : (
             <motion.span
               key="initials"

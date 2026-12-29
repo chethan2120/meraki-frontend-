@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
@@ -14,6 +15,7 @@ import { SmartImage } from "../ui/SmartImage";
 import { packText } from "./PackPicker";
 import { PreviewNote } from "../ui/PreviewNote";
 import { waLink } from "@/lib/data/site";
+import { savePendingCheckout, signInHref, takePendingCheckout } from "@/lib/pendingCheckout";
 import { useLenis } from "../motion/SmoothScroll";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -25,13 +27,34 @@ const REQUIRED: [keyof Profile, string][] = [
 ];
 const roundPaise = (n: number) => Math.round(n * 100) / 100;
 
-type Phase = "form" | "paying" | "done" | "failed" | "closed";
+type Phase = "form" | "paying" | "done" | "failed" | "closed" | "signed-out";
 
-/** Buy now: one product, quantity 1, on a square paper sheet with the label's stripe along its top. */
+/**
+ * Buy now: one product, quantity 1, on a square paper sheet with the label's stripe along its top.
+ *
+ * Paying needs an account (the store's server refuses an order without a signed-in customer). A
+ * signed-out visitor's choice is kept while they sign in (pendingCheckout.ts), and checkout opens
+ * again with it on the product's page when they come back.
+ */
 export function CheckoutModal() {
-  const { checkout, closeCheckout, account, updateProfile, shipping } = useStore();
+  const { checkout, closeCheckout, openCheckout, account, ready, products, updateProfile, shipping } = useStore();
+  const pathname = usePathname();
   const lenis = useLenis();
   const open = !!checkout;
+
+  // back from signing in: reopen checkout with the kept choice
+  useEffect(() => {
+    if (!ready || !account || checkout) return;
+    const slug = pathname.match(/^\/product\/([^/]+)/)?.[1];
+    const kept = slug ? takePendingCheckout(decodeURIComponent(slug)) : null;
+    const product = kept && products.find((x) => x.slug === kept.slug);
+    if (kept && product) openCheckout(product, kept.optionIndex, kept.pack);
+  }, [ready, account, checkout, pathname, products, openCheckout]);
+
+  const keepAndSignIn = () => {
+    if (checkout) savePendingCheckout({ slug: checkout.product.slug, optionIndex: checkout.optionIndex, pack: checkout.pack });
+    closeCheckout();
+  };
 
   useEffect(() => {
     if (open) lenis?.stop(); else lenis?.start();
@@ -59,7 +82,8 @@ export function CheckoutModal() {
                   <span className="mx-auto mb-6 grid h-14 w-14 place-items-center border border-gold/40 bg-gold-pale/60 text-gold-deep"><ShieldIcon size={24} /></span>
                   <h2 className="display t-3">Account required</h2>
                   <p className="mx-auto mt-4 max-w-sm text-ink-soft">To buy on Meraki Blends you need a free account. We use it for secure checkout, your delivery address, and order history after payment.</p>
-                  <Link href="/account/login" onClick={closeCheckout} className="btn btn-primary mt-8">Sign in or create account</Link>
+                  <Link href={signInHref(pathname)} onClick={keepAndSignIn} className="btn btn-primary mt-8">Sign in or create account</Link>
+                  <p className="mx-auto mt-4 max-w-xs text-sm text-muted">We&apos;ll bring you straight back here, with your choice kept.</p>
                 </div>
               ) : (
                 <CheckoutBody key={checkout.product.id + checkout.optionIndex + (checkout.pack ? packText(checkout.pack) : "")} shippingFree={shippingCopy(shipping).free} onProfile={updateProfile} />
@@ -73,7 +97,8 @@ export function CheckoutModal() {
 }
 
 function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Profile) => Promise<void> }) {
-  const { checkout, account, shipping, closeCheckout } = useStore();
+  const { checkout, account, shipping, closeCheckout, signOut } = useStore();
+  const pathname = usePathname();
   const p = checkout!.product;
   const opt = p.size_options[checkout!.optionIndex];
   const price = opt?.price_aed ?? p.price_aed;
@@ -134,6 +159,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
     } catch (e) {
       const err = e as { dismissed?: boolean; code?: string; missing?: string[]; message?: string };
       if (err.dismissed) return setPhase("closed");
+      if (err.code === "not_signed_in") return setPhase("signed-out"); // the session ended while the sheet was open
       if (err.code === "profile_incomplete" && err.missing?.length) {
         setChecked({ profile, missing: err.missing });
         return setPhase("form");
@@ -181,6 +207,25 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
         <h2 className="display t-3">Checkout closed</h2>
         <p className="mt-4 text-ink-soft">You can open Buy again anytime to pay.</p>
         <button onClick={() => setPhase("form")} className="btn btn-primary mt-8">Buy now</button>
+      </div>
+    );
+
+  if (phase === "signed-out")
+    return (
+      <div className="py-6 text-center">
+        <h2 className="display t-3">Please sign in again</h2>
+        <p className="mx-auto mt-4 max-w-sm text-ink-soft">Your session has ended, so nothing was charged. Sign in and we&apos;ll bring you back to finish this order.</p>
+        <Link
+          href={signInHref(pathname)}
+          onClick={() => {
+            if (checkout) savePendingCheckout({ slug: checkout.product.slug, optionIndex: checkout.optionIndex, pack: checkout.pack });
+            signOut(); // clears the ended session here too, so the sign-in page asks again
+            closeCheckout();
+          }}
+          className="btn btn-primary mt-8"
+        >
+          Sign in again
+        </Link>
       </div>
     );
 

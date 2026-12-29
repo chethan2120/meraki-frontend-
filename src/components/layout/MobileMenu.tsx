@@ -13,6 +13,7 @@ import { Logo } from "../ui/Logo";
 import { SmartImage } from "../ui/SmartImage";
 import { ArrowRight, CloseIcon, PlusIcon, SparkIcon, WhatsAppIcon, BagIcon, HeartIcon, UserIcon } from "../ui/Icons";
 import { useLenis } from "../motion/SmoothScroll";
+import { Avatar } from "../account/AvatarPicker";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const curtain = [0.76, 0, 0.24, 1] as const;
@@ -143,7 +144,7 @@ export function MobileMenu() {
                     <>
                       <li className="bg-paper">
                         <Link href="/account" className="flex h-full items-center gap-3 px-4 py-4 text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-ink transition-colors hover:bg-porcelain">
-                          <UserIcon size={17} className="shrink-0 text-gold-deep" /> My account
+                          <Avatar src={account.profile.avatar_url || null} name={account.profile.full_name || account.email} size={26} /> My account
                         </Link>
                       </li>
                       <li className="bg-paper">

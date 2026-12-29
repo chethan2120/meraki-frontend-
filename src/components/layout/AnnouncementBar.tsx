@@ -4,11 +4,15 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { shippingCopy, useStore } from "@/lib/store";
 import { lasting } from "@/lib/data/site";
+import { ScentPickLink, useScentPick } from "./ScentPick";
 
 /**
  * The bar above the header: the perfume oils' lasting power, then delivery, cash on delivery and
  * returns, one at a time. The next line rises in as the last one leaves, so the bar is never empty;
  * it holds still while the pointer is on it.
+ *
+ * The "scent of the hour" (ScentPick.tsx) sits at the bar's right end on wide screens, changing
+ * bottle every few seconds; on smaller screens it takes its turn among the lines.
  */
 export function AnnouncementBar() {
   const { shipping } = useStore();
@@ -25,14 +29,30 @@ export function AnnouncementBar() {
     for (const m of [c.announceDelivery, c.announceCod, "Returns within 7 days on unopened products"]) if (m) lines.push(m);
     return lines;
   }, [shipping]);
-  const [i, setI] = useState(0);
+  const pick = useScentPick();
+  const wide = useWide();
+  const [n, setN] = useState(0); // lines shown so far
   const [paused, setPaused] = useState(false);
+  const [bottle, setBottle] = useState(0);
+
+  // the lines in turn; on smaller screens the scent pick is one of them, with the next bottle each time round
+  const lines = pick && !wide ? messages.length + 1 : messages.length;
+  const i = n % lines;
+  const line =
+    i < messages.length || !pick ? messages[i % messages.length] : <ScentPickLink pick={pick} product={pick.picks[Math.floor(n / lines) % pick.picks.length]} />;
 
   useEffect(() => {
     if (paused) return;
-    const t = setInterval(() => setI((n) => (n + 1) % messages.length), 4200);
+    const t = setInterval(() => setN((k) => k + 1), 4200);
     return () => clearInterval(t);
-  }, [messages.length, paused]);
+  }, [paused]);
+
+  // on wide screens, the pinned pick changes bottle every six seconds
+  useEffect(() => {
+    if (paused || !wide || !pick || pick.picks.length < 2) return;
+    const t = setInterval(() => setBottle((b) => b + 1), 6000);
+    return () => clearInterval(t);
+  }, [paused, wide, pick]);
 
   return (
     <div
@@ -42,7 +62,7 @@ export function AnnouncementBar() {
     >
       <AnimatePresence initial={false}>
         <motion.p
-          key={i}
+          key={n}
           initial={{ y: "100%", opacity: 0 }}
           animate={{ y: "0%", opacity: 1 }}
           exit={{ y: "-100%", opacity: 0 }}
@@ -51,10 +71,39 @@ export function AnnouncementBar() {
         >
           {/* one line on every screen; no live region, so a screen reader is not interrupted every few seconds */}
           <span aria-hidden className="hidden h-px w-6 bg-gold-light/70 sm:block" />
-          <span>{messages[i % messages.length]}</span>
+          <span>{line}</span>
           <span aria-hidden className="hidden h-px w-6 bg-gold-light/70 sm:block" />
         </motion.p>
       </AnimatePresence>
+
+      {wide && pick && (
+        <div className="absolute inset-y-0 right-[calc(var(--gutter)*0.4+0.5rem)] flex items-center text-[0.56rem] font-semibold uppercase tracking-[0.2em]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={pick.picks[bottle % pick.picks.length].slug}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <ScentPickLink pick={pick} product={pick.picks[bottle % pick.picks.length]} />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   );
+}
+
+/** True from 1280 px, where the bar has room for the pick at its right end. */
+function useWide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1280px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
 }
