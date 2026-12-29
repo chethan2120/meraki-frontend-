@@ -19,7 +19,7 @@ import { CoverPicture, Triptych } from "./PageHeroArt";
  * - "cover": a tall framed print beside the title; `flip` puts it on the left
  * - "triptych": three tall windows, each framing one of the pictures whole, that take turns and drift apart on scroll
  */
-export function PageHero({
+export async function PageHero({
   eyebrow, title, intro, actions, children, align = "split", crumbs, page, slides, band = true, index, look = "band", flip = false,
 }: {
   eyebrow?: string; title: string; intro?: ReactNode; actions?: ReactNode; children?: ReactNode;
@@ -29,7 +29,7 @@ export function PageHero({
   image?: string; imageAlt?: string; index?: string;
 }) {
   const center = align === "center";
-  const pics = band ? slides ?? getPageHero(page ?? "default") : [];
+  const pics = band ? slides ?? (await getPageHero(page ?? "default")) : [];
 
   if (look === "cover" && pics.length > 0) {
     return (

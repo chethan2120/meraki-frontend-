@@ -43,7 +43,7 @@ export default async function CollectionsPage() {
   const all = await getProducts();
   const count = (n: number) => `${n} ${n === 1 ? "product" : "products"}`;
   const cards: Card[] = [
-    { label: "For him", href: "/shop?collection=men", img: "/images/editorial/midnight-saffron.webp", meta: count(perfumesFor(all, "men").length) },
+    { label: "For him", href: "/shop?collection=men", img: "/images/editorial/midnight-saffron-far.webp", meta: count(perfumesFor(all, "men").length) },
     { label: "For her", href: "/shop?collection=women", img: "/images/editorial/scarlet.webp", meta: count(perfumesFor(all, "women").length) },
     { label: "Minis", href: "/shop?type=minis", img: "/images/products/meraki-perfume-minis-pack-of-12-0.webp", meta: count(byType(all, "minis").length) },
     { label: "Handmade soaps", href: "/shop?type=soaps", img: "/images/tiles/soaps.webp", meta: count(byType(all, "soaps").length) },

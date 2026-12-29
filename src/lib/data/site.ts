@@ -1,4 +1,4 @@
-import type { CategoryTile, Coupon, HeroSlide, HomepageMedia, PageHeroSlide, PageKey, ShippingSettings } from "../types";
+import type { CategoryTile, Coupon, HomepageMedia, PageHeroSlide, PageKey, ShippingSettings } from "../types";
 
 /** Fixed business facts (brief, part 1). */
 export const business = {
@@ -37,31 +37,6 @@ export const shippingSettings: ShippingSettings = {
 
 export const coupons: Coupon[] = [{ code: "MERAKI20", percent_off: 20, is_active: true }];
 
-export const heroSlides: HeroSlide[] = [
-  {
-    name: "midnight-saffron",
-    alt: "Midnight Saffron. A mysterious blend of warm saffron, rich spices, and deep woody notes crafted for unforgettable evenings. Midnight Saffron leaves a bold yet elegant trail that lingers long after sunset.",
-  },
-  {
-    name: "osm",
-    alt: "OSM. A refined fusion of smoky oud, warm amber, and delicate florals that embodies timeless luxury. OSM is crafted for elegant evenings, leaving behind a sensual and unforgettable impression.",
-  },
-  { name: "scarlet", alt: "Scarlet. Top: pear. Heart: jasmine. Base: vanilla." },
-  {
-    name: "rydr",
-    alt: "RYDR. A vibrant burst of crisp citrus, fresh woods, and clean musky notes designed for the modern explorer. RYDR delivers an energetic freshness that keeps you confident from sunrise to sunset.",
-  },
-].map((s, i) => ({
-  id: `hero-${i + 1}`,
-  image_url: `/images/hero/${s.name}-desktop.webp`,
-  image_url_tablet: `/images/hero/${s.name}-tablet.webp`,
-  image_url_mobile: `/images/hero/${s.name}-mobile.webp`,
-  alt: s.alt,
-  href: "/shop?type=perfume",
-  sort_order: i + 1,
-  is_active: true,
-}));
-
 /**
  * Tile images. The live admin tiles for Men, Women, Gift Hampers and Candles are 232 × 174 px,
  * too small for this layout, so the sample data uses product and campaign photos instead.
@@ -92,9 +67,9 @@ export const homepageMedia: HomepageMedia = {
   locations_video: "/videos/film-osm.mp4",
 };
 
-/** Poster frame for a film: the .webp beside a local .mp4. */
+/** Poster frame for a film: the .webp beside it, both for the website's own films and for one uploaded in the admin. */
 export const posterFor = (video: string | null, fallback = "/videos/film-osm.webp") =>
-  video && video.startsWith("/videos/") ? video.replace(/\.mp4$/, ".webp") : fallback;
+  video && (video.startsWith("/videos/") || video.includes("/web/films/")) ? video.replace(/\.\w+$/, ".webp") : fallback;
 
 /** Reels shown on Why Meraki ("See the bottles up close"). `slug` links the reel to its product (price and size come from it). */
 export const reels: { id: string; label: string; slug: string | null; href: string; video: string; poster: string; sound: boolean }[] = [

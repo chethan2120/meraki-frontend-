@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import clsx from "clsx";
 import { useStore } from "@/lib/store";
 import { BACKEND_LIVE, GOOGLE_REDIRECT_FLAG, finishGoogleRedirect, requestSignUpCode, signIn, verifySignUp, type Account } from "@/lib/api";
-import { nextAfterSignIn } from "@/lib/pendingCheckout";
+import { forgotPasswordHref, nextAfterSignIn } from "@/lib/pendingCheckout";
 import type { Profile } from "@/lib/types";
 import { SplitText } from "../motion/SplitText";
 import { Reveal } from "../motion/Reveal";
@@ -23,7 +23,7 @@ import { GoogleSignIn } from "./GoogleSignIn";
 const ease = [0.22, 1, 0.36, 1] as const;
 type Tab = "signin" | "create";
 
-/** The admin panel is a separate app. Its link shows only once its address is set (NEXT_PUBLIC_ADMIN_URL). */
+/** A link to the admin portal (/admin) shows on this page only when its address is set (NEXT_PUBLIC_ADMIN_URL). */
 const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL;
 
 export const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
@@ -217,6 +217,8 @@ function SignInForm() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [forgotHref, setForgotHref] = useState("/account/forgot-password");
+  useEffect(() => setForgotHref(forgotPasswordHref()), []); // the address's `?next=` is only known in the browser
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -242,7 +244,7 @@ function SignInForm() {
       <div>
         <Field label="Password" name="signin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
         <div className="mt-3.5 flex justify-end">
-          <Link href="/account/forgot-password" className="text-[0.82rem] text-ink-soft underline decoration-gold-light underline-offset-4 transition-colors hover:text-ink hover:decoration-gold">Forgot password?</Link>
+          <Link href={forgotHref} className="text-[0.82rem] text-ink-soft underline decoration-gold-light underline-offset-4 transition-colors hover:text-ink hover:decoration-gold">Forgot password?</Link>
         </div>
       </div>
       <AnimatePresence>{formError && <Notice tone="error">{formError}</Notice>}</AnimatePresence>

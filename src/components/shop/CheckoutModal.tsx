@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { shippingCopy, useStore } from "@/lib/store";
 import { BACKEND_LIVE, checkoutMissingFields, createOrder, validateCoupon } from "@/lib/api";
@@ -27,7 +27,7 @@ const REQUIRED: [keyof Profile, string][] = [
 ];
 const roundPaise = (n: number) => Math.round(n * 100) / 100;
 
-type Phase = "form" | "paying" | "done" | "failed" | "closed" | "signed-out" | "size-off";
+type Phase = "form" | "paying" | "done" | "failed" | "signed-out" | "size-off";
 
 /**
  * Buy now: one product, quantity 1, on a square paper sheet with the label's stripe along its top.
@@ -97,14 +97,22 @@ export function CheckoutModal() {
 }
 
 function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Profile) => Promise<void> }) {
-  const { checkout, account, shipping, closeCheckout, signOut } = useStore();
+  const store = useStore();
+  const { shipping, closeCheckout, signOut, toast } = store;
+  // The sheet stays on screen for its closing animation after the store has cleared the checkout (and,
+  // on sign-out, the account). Keep the last values so those last frames never read an empty checkout.
+  const kept = useRef({ checkout: store.checkout!, account: store.account! });
+  if (store.checkout) kept.current.checkout = store.checkout;
+  if (store.account) kept.current.account = store.account;
+  const { checkout, account } = kept.current;
   const pathname = usePathname();
-  const p = checkout!.product;
-  const opt = p.size_options[checkout!.optionIndex];
+  const router = useRouter();
+  const p = checkout.product;
+  const opt = p.size_options[checkout.optionIndex];
   const price = opt?.price_aed ?? p.price_aed;
   const sizeText = opt ? optionLabel(opt, p.size_unit) : sizeLabel(p);
-  const pack = checkout!.pack?.length ? checkout!.pack : null; // a minis pack: the perfumes chosen for it
-  const profile = account!.profile;
+  const pack = checkout.pack?.length ? checkout.pack : null; // a minis pack: the perfumes chosen for it
+  const profile = account.profile;
   const copy = shippingCopy(shipping);
 
   const [editing, setEditing] = useState(false);
@@ -149,8 +157,8 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
     setNotice(null);
     try {
       // With the store's backend this opens Razorpay (or places the COD order) and resolves once it is paid or placed.
-      const order = await createOrder(account!.email, {
-        product_id: p.id, product_name: displayName(p), product_image: p.image_url, size_label: sizeText, pack_scents: pack,
+      const order = await createOrder(account.email, {
+        product_id: p.id, product_slug: p.slug, product_name: displayName(p), product_image: p.image_url, size_label: sizeText, pack_scents: pack,
         price, discount, shipping: fee, total, payment_method: method, coupon_code: coupon?.code ?? null,
       });
       // The server prices the order; if that differs from what was shown, say so.
@@ -158,7 +166,13 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
       setPhase("done");
     } catch (e) {
       const err = e as { dismissed?: boolean; code?: string; missing?: string[]; message?: string };
-      if (err.dismissed) return setPhase("closed");
+      if (err.dismissed) {
+        // The customer closed Razorpay without paying: take them home and say so.
+        closeCheckout();
+        toast({ title: "Payment cancelled", body: "You closed the payment window, so no order was placed. You can buy again anytime." });
+        router.push("/");
+        return;
+      }
       if (err.code === "not_signed_in") return setPhase("signed-out"); // the session ended while the sheet was open
       if (err.code === "size_not_found") return setPhase("size-off"); // stopped before any payment: this size has no online price yet
       if (err.code === "profile_incomplete" && err.missing?.length) {
@@ -202,15 +216,6 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
       </div>
     );
 
-  if (phase === "closed")
-    return (
-      <div className="py-6 text-center">
-        <h2 className="display t-3">Checkout closed</h2>
-        <p className="mt-4 text-ink-soft">You can open Buy again anytime to pay.</p>
-        <button onClick={() => setPhase("form")} className="btn btn-primary mt-8">Buy now</button>
-      </div>
-    );
-
   if (phase === "signed-out")
     return (
       <div className="py-6 text-center">
@@ -219,7 +224,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
         <Link
           href={signInHref(pathname)}
           onClick={() => {
-            if (checkout) savePendingCheckout({ slug: checkout.product.slug, optionIndex: checkout.optionIndex, pack: checkout.pack });
+            savePendingCheckout({ slug: checkout.product.slug, optionIndex: checkout.optionIndex, pack: checkout.pack });
             signOut(); // clears the ended session here too, so the sign-in page asks again
             closeCheckout();
           }}

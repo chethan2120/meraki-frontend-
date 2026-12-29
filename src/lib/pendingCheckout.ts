@@ -53,6 +53,19 @@ export function nextAfterSignIn(): string {
   return /^\/(?![/\\])/.test(next) && !next.startsWith("/account/login") ? next : "/account";
 }
 
+/** The forgot-password page, carrying the sign-in page's `?next=` so a checkout isn't lost on the way. */
+export function forgotPasswordHref(): string {
+  const next = nextAfterSignIn();
+  return next === "/account" ? "/account/forgot-password" : `/account/forgot-password?next=${encodeURIComponent(next)}`;
+}
+
+/** Where to sign in after a password reset: the admin portal has its own sign-in, everyone else uses the site's. */
+export function signInAfterReset(): string {
+  const next = nextAfterSignIn();
+  if (/^\/admin(\/|$)/.test(next)) return next;
+  return next === "/account" ? "/account/login" : signInHref(next);
+}
+
 /** The sign-in page's own address with only its `next`, for tidying the address bar. */
 export function loginPathKeepingNext(): string {
   const next = new URLSearchParams(window.location.search).get("next");

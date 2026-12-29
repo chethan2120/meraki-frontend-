@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -346,8 +347,8 @@ export function ChatAssistant() {
             <header className="relative shrink-0 border-b border-line bg-champagne">
               <span aria-hidden className="stripes block h-[5px] [--stripe:5px]" />
               <div className="flex items-center gap-3.5 py-3.5 pl-4 pr-2.5 sm:pl-5">
-                <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold-light bg-paper">
-                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#a8844b" strokeWidth="1.25"><path d="M4 5l8 9 8-9M4 5v10l8 5 8-5V5" /></svg>
+                <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink ring-1 ring-gold/70">
+                  <Image src="/brand/emblem.webp" alt="" width={265} height={289} sizes="48px" quality={90} className="h-6 w-auto" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <h2 id="chat-title" className="font-display text-[1.3rem] leading-tight text-ink">{copy.title}</h2>

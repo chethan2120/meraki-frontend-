@@ -5,6 +5,7 @@ import {
   BACKEND_LIVE, getCurrentAccount, loadShippingSettings, localStore, onAccountChange, saveProfile, signOut as endSession, type Account,
 } from "./api";
 import type { PackScent, Product, Profile, ShippingSettings } from "./types";
+import { addWishes, loadWishlist, removeWish } from "./wishlist";
 
 export interface Toast {
   id: number;
@@ -100,16 +101,18 @@ export function StoreProvider({ products, shipping: fixedShipping, children }: {
     void endSession();
   }, [setAccount]);
 
-  const wishlist = useMemo(() => (account ? wishMap[account.email] ?? [] : []), [account, wishMap]);
+  const email = account?.email ?? null;
+  const wishlist = useMemo(() => (email ? wishMap[email] ?? [] : []), [email, wishMap]);
 
-  const writeWish = useCallback((ids: string[]) => {
-    if (!account) return;
+  /** Changes the list this browser shows. It is kept in the browser too, so hearts are right at once on the next visit. */
+  const writeWish = useCallback((change: (ids: string[]) => string[]) => {
+    if (!email) return;
     setWishMap((m) => {
-      const next = { ...m, [account.email]: ids };
+      const next = { ...m, [email]: change(m[email] ?? []) };
       localStore.set("wishlists", next);
       return next;
     });
-  }, [account]);
+  }, [email]);
 
   const toast = useCallback((t: Omit<Toast, "id">) => {
     const id = ++toastId.current;
@@ -117,6 +120,70 @@ export function StoreProvider({ products, shipping: fixedShipping, children }: {
     setTimeout(() => setToasts((all) => all.filter((x) => x.id !== id)), 5200);
   }, []);
   const dismissToast = useCallback((id: number) => setToasts((all) => all.filter((x) => x.id !== id)), []);
+
+  // The wishlist belongs to the account: it is read from the store database on sign-in and whenever the customer comes
+  // back to this tab, so a product saved on their phone shows on their computer.
+  const wishSaves = useRef(0); // saves on their way to the database
+  const wishQueue = useRef<Promise<void>>(Promise.resolve()); // they go one after another, so "saved" then "removed" ends removed
+  const wishTurn = useRef(0); // moves on with every heart pressed, so a list read before it is not shown after it
+  const wishLast = useRef(new Map<string, number>()); // the latest press for each product
+  const lastSync = useRef(0);
+  const syncWishes = useCallback(async () => {
+    if (!BACKEND_LIVE || !email || wishSaves.current) return;
+    lastSync.current = Date.now();
+    const turn = wishTurn.current;
+    try {
+      let slugs = await loadWishlist();
+      if (!slugs) return;
+      // once per account on each browser: products saved here before wishlists were kept in the account move into it
+      const moved = localStore.get<string[]>("wishlists-moved", []);
+      if (!moved.includes(email)) {
+        const here = (localStore.get<Record<string, string[]>>("wishlists", {})[email] ?? [])
+          .map((id) => products.find((p) => p.id === id)?.slug)
+          .filter((s): s is string => !!s && !slugs!.includes(s));
+        if (here.length) {
+          await addWishes([...here].reverse());
+          slugs = [...here, ...slugs];
+        }
+        localStore.set("wishlists-moved", [...moved, email]);
+      }
+      if (turn !== wishTurn.current || wishSaves.current) return; // a heart was pressed meanwhile: what it did stands
+      const ids = slugs.map((s) => products.find((p) => p.slug === s)?.id).filter((id): id is string => !!id);
+      writeWish(() => ids);
+    } catch {
+      // offline, or the database did not answer: the list kept in this browser stays
+    }
+  }, [email, products, writeWish]);
+
+  useEffect(() => {
+    void syncWishes();
+    const back = () => {
+      if (document.visibilityState === "visible" && Date.now() - lastSync.current > 15_000) void syncWishes();
+    };
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("focus", back);
+    return () => {
+      document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("focus", back);
+    };
+  }, [syncWishes]);
+
+  /** Shows the change at once, saves it to the account, and takes it back with a message if it could not be saved. */
+  const setWish = useCallback((p: Product, on: boolean) => {
+    const apply = (add: boolean) => writeWish((ids) => (add ? [p.id, ...ids.filter((x) => x !== p.id)] : ids.filter((x) => x !== p.id)));
+    apply(on);
+    if (!BACKEND_LIVE) return;
+    const turn = ++wishTurn.current;
+    wishLast.current.set(p.id, turn);
+    wishSaves.current += 1;
+    wishQueue.current = wishQueue.current
+      .then(() => (on ? addWishes([p.slug]) : removeWish(p.slug)))
+      .catch(() => {
+        if (wishLast.current.get(p.id) === turn) apply(!on);
+        toast({ title: "Not saved", body: "Your wishlist could not be saved just now. Please check your internet and try again." });
+      })
+      .finally(() => { wishSaves.current -= 1; });
+  }, [writeWish, toast]);
 
   const signInPrompt = useCallback(() => {
     toast({ title: "Sign in to wishlist", body: "Create a free account to save favourites.", action: { label: "Open sign in", href: "/account/login" } });
@@ -128,20 +195,20 @@ export function StoreProvider({ products, shipping: fixedShipping, children }: {
       return false;
     }
     const has = wishlist.includes(p.id);
-    writeWish(has ? wishlist.filter((x) => x !== p.id) : [p.id, ...wishlist]);
+    setWish(p, !has);
     if (!opts?.silent) toast(has ? { title: "Removed", body: "Taken off your wishlist." } : { title: "Saved", body: "Added to your wishlist." });
     return !has;
-  }, [account, wishlist, writeWish, toast, signInPrompt]);
+  }, [account, wishlist, setWish, toast, signInPrompt]);
 
   const addWish = useCallback((p: Product) => {
     if (!account) return signInPrompt();
-    if (!wishlist.includes(p.id)) writeWish([p.id, ...wishlist]);
+    if (!wishlist.includes(p.id)) setWish(p, true);
     toast({
       title: "Saved to your wishlist",
       body: "Tap the heart at the top to see everything you have saved.",
       action: { label: "View wishlist", href: "/account#account-wishlist" },
     });
-  }, [account, wishlist, writeWish, toast, signInPrompt]);
+  }, [account, wishlist, setWish, toast, signInPrompt]);
 
   const value: StoreValue = {
     products, shipping, ready,

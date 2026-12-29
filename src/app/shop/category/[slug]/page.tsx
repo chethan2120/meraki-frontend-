@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getCategoryTiles, getProducts } from "@/lib/api";
+import { getCategoryTiles, getProducts, tileProducts } from "@/lib/api";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PageHero } from "@/components/ui/PageHero";
@@ -23,7 +23,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
   if (!tile) notFound();
   if (tile.kind !== "product_list") redirect(tile.href);
 
-  const list = (await getProducts()).filter((p) => p.homepage_category_tile_id === tile.id);
+  const list = tileProducts(tile, await getProducts());
 
   return (
     <>
@@ -40,7 +40,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
             <Stagger className="grid grid-cols-2 gap-x-4 gap-y-14 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-7 lg:gap-y-20 xl:grid-cols-4">
               {list.map((p, i) => (
                 <StaggerItem key={p.id}>
-                  <ProductCard product={p} priority={i < 4} sizes="(max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 24vw" />
+                  <ProductCard product={p} actions priority={i < 4} sizes="(max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 24vw" />
                 </StaggerItem>
               ))}
             </Stagger>

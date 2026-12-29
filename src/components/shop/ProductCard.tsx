@@ -8,6 +8,7 @@ import type { Product } from "@/lib/types";
 import { displayName, otherSizes, priceLabel, productType, sizeLabel } from "@/lib/catalog";
 import { hasLook, lookFor } from "@/lib/data/style";
 import { SmartImage, imageExists, imageRatio } from "../ui/SmartImage";
+import { CardActions } from "./CardActions";
 import { WishHeart } from "./WishHeart";
 
 /**
@@ -106,9 +107,10 @@ function scentWords(p: Product): { label: string; words: string[] } | null {
   return vibe?.length ? { label: "Vibe", words: vibe.slice(0, 3) } : null;
 }
 
+/** `actions` puts "Buy now" and "Add to wishlist" under the product (the shop's grids), level across each row. */
 export function ProductCard({
-  product: p, priority, className, sizes = "(max-width: 640px) 70vw, (max-width: 1024px) 40vw, 24vw", ratio = "aspect-[4/5]",
-}: { product: Product; priority?: boolean; className?: string; sizes?: string; ratio?: string }) {
+  product: p, priority, className, sizes = "(max-width: 640px) 70vw, (max-width: 1024px) 40vw, 24vw", ratio = "aspect-[4/5]", actions = false,
+}: { product: Product; priority?: boolean; className?: string; sizes?: string; ratio?: string; actions?: boolean }) {
   const [warm, setWarm] = useState(false);
   const second = p.image_urls.find((u, i) => i > 0 && u !== p.image_url && imageExists(u));
   const soldOut = p.stock_qty <= 0;
@@ -122,7 +124,7 @@ export function ProductCard({
   const scent = perfume ? scentWords(p) : null;
 
   return (
-    <article className={clsx("group relative", className)} onPointerEnter={wake} onFocus={wake}>
+    <article className={clsx("group relative", actions && "flex h-full flex-col", className)} onPointerEnter={wake} onFocus={wake}>
       <Link href={`/product/${p.slug}`} className="block" aria-label={`${displayName(p)}, ${[size, priceLabel(p)].filter(Boolean).join(", ")}${also ? `, ${also.toLowerCase()}` : ""}${soldOut ? ", sold out" : ""}`}>
         <div className={clsx("relative overflow-hidden bg-porcelain", ratio)}>
           <div
@@ -187,6 +189,7 @@ export function ProductCard({
         </div>
       </Link>
       <WishHeart product={p} className="absolute right-3 top-3 h-10 w-10" />
+      {actions && <CardActions product={p} />}
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getCategoryTiles, getHomepageMedia, getProducts } from "@/lib/api";
+import { getCategoryTiles, getHeroEdits, getHomepageMedia, getProducts, tileProducts } from "@/lib/api";
 import { byType, filterProducts, formatPrice, lowestPrice, parseShopQuery, perfumesFor, signaturePicks, sortProducts } from "@/lib/catalog";
 import { HeroCampaign } from "@/components/home/HeroCampaign";
 import { heroScenes } from "@/lib/data/hero";
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [products, tiles, media] = await Promise.all([getProducts(), getCategoryTiles(), getHomepageMedia()]);
+  const [products, tiles, media, slides] = await Promise.all([getProducts(), getCategoryTiles(), getHomepageMedia(), getHeroEdits()]);
 
   const reviews = await getReviews(); // none until the client confirms real ones: the section then renders nothing
   const perfumes = byType(products, "perfume");
@@ -40,7 +40,7 @@ export default async function HomePage() {
   const tileViews: TileView[] = tiles.map((t) => {
     let count = "On request";
     if (t.kind === "product_list") {
-      const n = products.filter((p) => p.homepage_category_tile_id === t.id).length;
+      const n = tileProducts(t, products).length;
       count = `${n} product${n === 1 ? "" : "s"}`;
     } else if (t.kind === "shop_filter") {
       const n = filterProducts(products, parseShopQuery(new URLSearchParams(t.href.split("?")[1] ?? ""))).length;
@@ -78,10 +78,11 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroCampaign scenes={heroScenes(products)} />
+      <HeroCampaign scenes={heroScenes(products, slides)} />
       <div className="py-8 md:py-10"><NotesMarquee notes={notes} /></div>
       <ScentFinder perfumes={perfumes} />
       <CategoryTiles tiles={tileViews} />
+      <OfferBanner offer={media.offer_category} />
       <PerfumeShowcase
         from={formatPrice(lowestPrice(perfumes))}
         lists={{ signature: signaturePicks(products), men: sortProducts(men, "featured"), women: sortProducts(women, "featured") }}
@@ -89,13 +90,14 @@ export default async function HomePage() {
       />
       <HimHer
         items={[
-          { key: "men", label: "For him", href: "/shop?collection=men", image: "/images/editorial/midnight-saffron.webp", meta: `${men.length} perfumes, from ${formatPrice(lowestPrice(men))}` },
+          { key: "men", label: "For him", href: "/shop?collection=men", image: "/images/editorial/midnight-saffron-far.webp", meta: `${men.length} perfumes, from ${formatPrice(lowestPrice(men))}` },
           { key: "women", label: "For her", href: "/shop?collection=women", image: "/images/editorial/scarlet.webp", meta: `${women.length} perfumes, from ${formatPrice(lowestPrice(women))}` },
         ]}
       />
       <LongLasting example={lastingExample} index="03" />
-      <OfferBanner image={media.offer_top} />
+      <OfferBanner offer={media.offer_top} />
       <MinisSection minis={minis} />
+      <OfferBanner offer={media.offer_mid} />
       {homeGoods && <SoapCandle soaps={pick(soaps, "featured_soaps")} candles={pick(candles, "featured_candles")} soapCount={soaps.length} candleCount={candles.length} index={idx.home} />}
       <BulkOrders index={idx.bulk} />
       <StorySection video={media.story_video} index={idx.story} />

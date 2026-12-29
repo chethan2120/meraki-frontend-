@@ -1,15 +1,18 @@
 /**
  * The storefront's single doorway to data.
  *
- * The catalogue and page content are the sample data from the brief. The browser-side actions
+ * The catalogue and page content are the website's own (lib/data), with the store database's prices and the admin
+ * portal's changes laid over them (lib/storefront.ts, lib/content.ts). The browser-side actions
  * (accounts, coupons, checkout, orders, enquiries) call the store's backend through
  * lib/meraki-backend.ts once its settings are set (NEXT_PUBLIC_SUPABASE_URL and
  * NEXT_PUBLIC_SUPABASE_ANON_KEY); until then they simulate it in the browser, as before.
  */
 import { products } from "./data/products";
-import { isLiveProduct, linksToLiveType } from "./catalog";
-import { categoryTiles, coupons, heroSlides, homepageMedia, pageHeroes, shippingSettings } from "./data/site";
-import type { Coupon, Enquiry, Order, PackScent, PageHeroSlide, PageKey, Product, Profile, ShippingSettings } from "./types";
+import { linksToLiveType } from "./catalog";
+import { CONTENT_KEYS, readFonts, readHero, readMedia, readPages, readProductEdits, readTiles, type FontChoice, type HeroEdit } from "./content";
+import { categoryTiles, coupons, homepageMedia, pageHeroes, shippingSettings } from "./data/site";
+import { STORE_COLUMNS, catalogue, type StoreRow } from "./storefront";
+import type { CategoryTile, Coupon, Enquiry, HomepageMedia, Order, PackScent, PageHeroSlide, PageKey, Product, Profile, ShippingSettings } from "./types";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -22,49 +25,78 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  */
 export const BACKEND_LIVE = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim());
 
-/* ---------- catalogue (server-readable) ---------- */
+/* ---------- catalogue and page content (server-readable) ---------- */
 
-/** Products of the lines on sale on the website (LIVE_TYPES in catalog.ts): soaps and candles are off the site. */
-const onSale = products.filter(isLiveProduct);
+/** Tag of the cached store data: the admin portal refreshes it on save (app/api/admin/refresh). */
+export const STORE_TAG = "store-data";
 
-/** TODO(supabase): select * from products where is_live order by created_at (then keep the lines in LIVE_TYPES) */
+/** Public rows of the store database, cached for a minute. Null when it is not connected or cannot be reached. */
+async function storeRows<T>(path: string): Promise<T[] | null> {
+  if (!BACKEND_LIVE) return null;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "");
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  try {
+    const res = await fetch(`${url}/rest/v1/${path}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      next: { revalidate: 60, tags: [STORE_TAG] },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as T[];
+    return Array.isArray(rows) ? rows : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What the admin portal changed on the website (lib/content.ts), by its key. Empty: everything built in. */
+async function content(): Promise<Map<string, string>> {
+  const rows = await storeRows<{ key: string; value: string | null }>("site_settings?select=key,value&key=like.web_*");
+  return new Map((rows ?? []).map((r) => [r.key, r.value ?? ""]));
+}
+
 export async function getProducts(): Promise<Product[]> {
-  return onSale;
+  const [rows, saved] = await Promise.all([storeRows<StoreRow>(`products?select=${STORE_COLUMNS}`), content()]);
+  return catalogue(rows ? new Map(rows.map((r) => [r.slug, r])) : null, readProductEdits(saved));
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {
-  return onSale.find((p) => p.slug === slug) ?? null;
+  return (await getProducts()).find((p) => p.slug === slug) ?? null;
 }
 
-/** True for a product of a line that is off the website (a soap or a candle): its old page sends visitors to the shop. */
+/** True for a product that is off the website (a soap, a candle, or one hidden in the admin): its page sends visitors to the shop. */
 export async function isRetiredProduct(slug: string): Promise<boolean> {
-  return products.some((p) => p.slug === slug && !isLiveProduct(p));
+  return products.some((p) => p.slug === slug) && !(await getProduct(slug));
 }
 
-/** TODO(supabase): select id, sort_order, image_url, image_url_tablet, image_url_mobile, is_active from homepage_hero_slides where is_active order by sort_order. */
-export async function getHeroSlides() {
-  return heroSlides.filter((s) => s.is_active).sort((a, b) => a.sort_order - b.sort_order);
+/** The home page's slides as arranged in Admin → Home page, or null for the website's own. */
+export async function getHeroEdits(): Promise<HeroEdit[] | null> {
+  return readHero((await content()).get(CONTENT_KEYS.hero));
 }
 
-/**
- * TODO(supabase): select * from homepage_category_tiles order by sort_order.
- * The live table calls the kind `catalog_kind`: "custom" (a shop filter link) → shop_filter,
- * "featured" or a hand-picked list → product_list, "anchor" → anchor.
- */
-export async function getCategoryTiles(includeInactive = false) {
-  return categoryTiles
+export async function getCategoryTiles(includeInactive = false): Promise<CategoryTile[]> {
+  const tiles = readTiles((await content()).get(CONTENT_KEYS.tiles)) ?? categoryTiles;
+  return tiles
     .filter((t) => (includeInactive || t.is_active) && linksToLiveType(t.href))
     .sort((a, b) => a.sort_order - b.sort_order);
 }
 
-/** TODO(supabase): select slot_key, media_type, media_url from homepage_media_slots, keyed by slot_key. */
-export async function getHomepageMedia() {
-  return homepageMedia;
+/** The products of a category whose list is picked by hand in the admin. */
+export const tileProducts = (tile: CategoryTile, all: Product[]) =>
+  (tile.product_slugs ?? []).map((s) => all.find((p) => p.slug === s)).filter((p): p is Product => !!p);
+
+export async function getHomepageMedia(): Promise<HomepageMedia> {
+  return readMedia((await content()).get(CONTENT_KEYS.media), homepageMedia);
 }
 
-/** TODO(supabase): select * from page_hero_slides where page_key = $1 and is_active order by sort_order (fall back to page_key "default"). */
-export function getPageHero(page: PageKey): PageHeroSlide[] {
-  return pageHeroes[page]?.length ? pageHeroes[page] : pageHeroes.default;
+/** The pictures at the top of an inner page: its own, else the ones for all pages (Admin → Page pictures). */
+export async function getPageHero(page: PageKey): Promise<PageHeroSlide[]> {
+  const saved = readPages((await content()).get(CONTENT_KEYS.pages));
+  return saved[page] ?? (pageHeroes[page]?.length && !saved.default ? pageHeroes[page] : saved.default ?? pageHeroes.default);
+}
+
+export async function getFonts(): Promise<FontChoice> {
+  return readFonts((await content()).get(CONTENT_KEYS.fonts));
 }
 
 /**
@@ -486,7 +518,7 @@ async function checkSizeOnSale(b: Backend, slug: string | undefined, sizeLabel: 
 export async function createOrder(email: string, o: OrderInput): Promise<Order> {
   const b = await backend();
   if (b) {
-    const slug = products.find((p) => p.id === o.product_id)?.slug;
+    const slug = o.product_slug ?? products.find((p) => p.id === o.product_id)?.slug;
     await checkSizeOnSale(b, slug, o.size_label);
     const order = await b.placeOrder(email, {
       product_id: o.product_id,

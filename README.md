@@ -15,11 +15,15 @@ npm run build && npm start
 | Path | What it holds |
 |---|---|
 | `src/lib/data/products.ts` | Sample catalogue: 54 products from the brief. The site shows 15 of them (12 perfumes and 3 minis packs); the 39 soaps and candles are off the website (see below). Field names match the Supabase `products` table. |
-| `src/lib/data/site.ts` | Business facts, shipping settings, coupons, the admin's hero slides (not shown at present, see below), category tiles, homepage media, the bulk-order wording (`bulk`) and the hours a perfume lasts (`lasting`) |
-| `src/lib/data/hero.ts` | The home page's five campaign scenes (Scarlet, OSM, Midnight Saffron, RYDR, Bliss). Their words, notes and prices come from the catalogue; their colours and photo crops are set here. Its `TODO(supabase)` note lists the admin fields needed to edit them from Supabase instead of the pictures with printed words in `homepage_hero_slides`. |
+| `src/lib/data/site.ts` | Business facts, shipping settings, coupons, category tiles, homepage media, the bulk-order wording (`bulk`) and the hours a perfume lasts (`lasting`) |
+| `src/lib/data/hero.ts` | The home page's five campaign scenes (Scarlet, OSM, Midnight Saffron, RYDR, Bliss). Their words, notes and prices come from the catalogue; their colours and photo crops are set here. The admin can change their words, photos and order, and add scenes (`groundFrom` mixes the background from the photo's edge colour). |
+| `src/lib/content.ts` | What the admin saved for the website (slides, categories, banners, films, page pictures, fonts, product words and photos), checked as it is read |
+| `src/lib/storefront.ts` | Puts the catalogue together: the site's own products, the database's prices and stock, and the admin's changes |
+| `src/lib/wishlist.ts` | The signed-in customer's wishlist in the database |
 | `src/lib/assistant/` | The chat assistant: its fixed wording (`facts.ts`, from the brief), catalogue lookups, the scripted replies and the optional AI prompt |
 | `src/app/api/assistant/route.ts` | The optional AI answers for the chat (off unless configured, see below) |
-| `src/lib/api.ts` | The single data doorway. Each function is a stub marked `TODO(supabase)` |
+| `src/lib/api.ts` | The single data doorway for the shop: prices from the store's database, accounts, checkout and enquiries |
+| `src/lib/admin.ts`, `src/lib/adminContent.ts`, `src/lib/adminUpload.ts`, `src/app/admin/` | The admin portal, its data and its photo uploads (see below) |
 | `src/lib/catalog.ts` | Filters, sorting, search, shop titles and intros, URL parameters |
 | `src/lib/store.tsx` | Browser state: session, wishlist, toasts, the open panels (search, chat, menu, checkout) |
 | `src/components/layout/` | Announcement bar, header and mega menu, phone menu, search, chat assistant, footer |
@@ -40,9 +44,21 @@ All three are public by design. Never put the Razorpay key secret, the Supabase 
 
 **Until they are set, the site runs on sample data in the browser:** no email is sent and any 6-digit code works, accounts exist only in that browser and at that address, no payment is taken, and enquiries go nowhere. Checkout, the contact form and the account pages then show a "Preview" note saying so.
 
-Products, pictures and the wishlist stay on the site's own data for now. An order is for one product, as on the old site.
+**Prices, sizes and stock come from the store's database**, which is also what the server charges. `getProducts` in `api.ts` lays them over the site's own pictures and words (`src/lib/storefront.ts`), and keeps them for a minute; a save in the admin portal refreshes them at once (`/api/admin/refresh`). A size the database doesn't list is left off the page, and 0 in stock shows as sold out. If the database can't be reached, the site shows the prices in `products.ts`, and checkout still stops before payment when a size isn't on sale (`checkSizeOnSale`). A signed-in customer's wishlist is kept in the database (`customer_wishlist`), so it is the same on every device; the browser keeps a copy so hearts show at once. An order is for one product, as on the old site.
 
-**The server charges the price in the store's database, not the price on this site.** So every perfume needs both sizes in the admin (Products → edit → size options): 50 ml at the 50 ml price and 100 ml at the 100 ml price below. When the chosen size isn't listed there, checkout stops before payment with "The 100 ml size can't be ordered online yet" instead of charging the wrong price (`checkSizeOnSale` in `api.ts`).
+### Admin portal (`/admin`)
+
+Overview; Orders and Enquiries; Products & prices, Coupons and Shipping & COD; Home page, Page pictures and Fonts, in the site's design (`src/app/admin`, `src/components/admin`, data in `src/lib/admin.ts`). Sign in with an account listed in the database's `admin_users` table. The database checks that list on every read and save, so the pages hold no secret, and a customer who opens `/admin` sees only a notice.
+
+- A new coupon works in checkout straight away. Its percentage comes off the product price, not shipping.
+- Marking an order cancelled or returned changes only its status: refund it in Razorpay and cancel the parcel in Shiprocket.
+- **Dispatch (Shipping & COD): Automatic or Manual.** Either way, a paid or COD order goes to Shiprocket at once. On Automatic, the server then books the courier, label and pickup itself, and a job every half hour retries orders from the last 14 days that still have no courier. On Manual, the order waits until an admin presses "Book courier" in Orders. The choice is `ship_auto_dispatch` in `site_settings` (none saved means Automatic) and is read by the server functions `_shared/shiprocket.ts` and `shipping-retry`, which live in the old site's repository. Couriers are paid from the Shiprocket wallet, which needs at least ₹100. An order Shiprocket refused shows "Not dispatched" with its reason.
+- Mark an order you sent another way as Shipped, so automatic dispatch doesn't book it again.
+- A forgotten admin password is reset with "Forgot password?" on the `/admin` sign-in; the code goes to the admin account's email.
+- **Enquiries** lists what customers send from Contact us, Bulk orders, Locations and the product pages. "Download list" saves the messages shown as a CSV file for Excel or Google Sheets. A phone number (here and in Orders) asks "Call …?" and opens the phone's dial pad.
+- **What the admin saves for the website** is one JSON row per part in `site_settings`, under keys that start with `web_` (`src/lib/content.ts`). No row means the website's built-in content, so "Back to how the website started" simply removes the row. The older website at merakiblends.com shares the database but reads its own tables, so these rows don't change it. Prices, stock and product names are shared by both sites, and so is a product added here.
+- A built-in product keeps only the fields that were changed (`web_product:<slug>`). Hiding it takes it out of the shop, search, sitemap and wishlists; its orders stay. Only products added in an admin can be deleted.
+- Photos go to the public `product-images` storage under `web/`, made smaller in the browser first, with their size in the file name. iPhone HEIC photos are refused with a hint. Films must be MP4 or WebM under 50 MB.
 
 ### Google sign-in
 
@@ -84,7 +100,7 @@ The site deploys to Vercel as a standard Next.js project: no build settings to c
 
 Settings (Project → Settings → Environment Variables, then redeploy):
 
-- `NEXT_PUBLIC_ADMIN_URL` (optional): the address of the separate admin app. The sign-in page shows a "Store admin" link to it only when it is set.
+- `NEXT_PUBLIC_ADMIN_URL` (optional): the address of the admin portal (`/admin` on this site). The sign-in page shows a "Store admin" link to it only when it is set.
 - The chat's optional AI settings, below.
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_RAZORPAY_KEY_ID` (see Connecting the backend). Only public keys may have a `NEXT_PUBLIC_` prefix; secret keys stay server-only.
 
@@ -138,7 +154,6 @@ Brief part 6 lists these:
 - **DVYN 100 ml:** the brief priced it at ₹1,299. With the new 100 ml prices it is ₹1,399, like the other ₹699 perfumes. Confirm.
 - **"Up to 36 hours":** the bar above the header, the home page, the FAQ and the chat say the perfumes are made with fine perfume oils that last up to 36 hours on skin (the client's claim; the FAQ said 8 to 12 hours before). Advertising rules in India expect a claim like this to be backed by a test, so keep a record of one. The number is `lasting.hours` in `src/lib/data/site.ts`.
 - **Minis packs:** confirm that the store can fill a pack with any perfumes the buyer chooses, repeats included.
-- **Store admin:** `/admin` is not part of this site. Set `NEXT_PUBLIC_ADMIN_URL` when the admin app has an address.
 - **Single mini:** the "Meraki Perfume Mini" (₹120) is off the site, since minis now come in packs only. Its old address opens the minis.
 - **Photography:** the product photos are 1080 px wide, which looks soft on large and high-density screens, most of all in the home page's campaign. Photos of 2000 px or more would make them sharp.
 

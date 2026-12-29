@@ -3,13 +3,14 @@
  * own colours, with live words beside it. Names, notes, sizes and prices come from the catalogue, so a price
  * changed in the admin changes here too; the descriptions are the client's own banner copy.
  *
- * TODO(supabase): the live homepage_hero_slides table holds pictures with the words printed in them.
- * To manage these scenes from the admin it needs, per slide: product_slug (or a link), kicker, title,
- * tagline, text, cta_label, cta_href, photo url, photo layout ("cover" | "float" | "prints"), focus
- * and the ground colour. Until then the scenes live here.
+ * These are the scenes the website starts with. Admin → Home page can change their words, photos and order, hide
+ * them, and add a scene for any other product (its ground is then mixed from the colour of the photo's edges).
  */
 import type { Product } from "@/lib/types";
 import { priceLabel, sizeLabel } from "@/lib/catalog";
+import type { HeroEdit } from "@/lib/content";
+import { imageRatio } from "@/lib/images";
+import { lookFor } from "./style";
 
 export interface ScenePhoto {
   src: string;
@@ -173,12 +174,89 @@ const perfumeSeeds: PerfumeSeed[] = [
   },
 ];
 
-/** Builds the scenes from the live catalogue. A perfume no longer in the catalogue drops out. */
-export function heroScenes(products: Product[]): HeroScene[] {
+/* ---------- a scene's colours, from one colour ---------- */
+
+type Rgb = [number, number, number];
+const rgbOf = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
+const hexOf = (c: Rgb) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => a.map((v, i) => v + (b[i] - v) * t) as Rgb;
+const luminance = (c: Rgb) => {
+  const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: Rgb, b: Rgb) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/**
+ * The ground for a photo whose edges are `color`: that colour behind the photo, and a deeper (or paler) one behind the
+ * words, taken far enough that they read clearly (7:1) whatever photo was uploaded.
+ */
+export function groundFrom(color: string): Pick<HeroScene, "tone" | "colors"> {
+  const c = rgbOf(color);
+  const dark = luminance(c) > 0.36; // a pale photo takes dark words
+  const ink: Rgb = dark ? [42, 27, 20] : [251, 244, 232];
+  const end: Rgb = dark ? [255, 255, 255] : [0, 0, 0];
+  let side = mix(c, end, 0.3);
+  for (let t = 0.35; contrast(side, ink) < 7 && t <= 1; t += 0.05) side = mix(c, end, t);
+  const [r, g, b] = c.map(Math.round);
+  return {
+    tone: dark ? "dark" : "light",
+    colors: {
+      ground: `radial-gradient(60% 88% at 67% 57%, ${color} 0%, rgb(${r} ${g} ${b} / 0) 74%), linear-gradient(90deg, ${hexOf(side)} 0%, ${hexOf(side)} 40%, ${hexOf(mix(side, c, 0.7))} 100%)`,
+      solid: hexOf(side),
+      ink: hexOf(ink),
+      soft: `rgb(${ink.join(" ")} / 0.8)`,
+      accent: dark ? "#7a4a22" : "#e6c78f",
+    },
+  };
+}
+
+const oneLine = (s: string) => s.replace("\n", " ");
+
+/** The scenes the website starts with, as the admin's list shows them. */
+export const startingSlides = (): HeroEdit[] =>
+  perfumeSeeds.map((s) => ({ id: s.id, slug: s.slug, active: true, title: oneLine(s.title), tagline: s.tagline, text: s.text, photo: null, color: null }));
+
+const altFor = (p: Product): HeroScene["alt"] =>
+  p.collection === "women" ? { label: "Perfume for her", href: "/shop?collection=women" }
+  : p.collection === "men" ? { label: "Perfume for him", href: "/shop?collection=men" }
+  : { label: "Shop all", href: "/shop" };
+
+/** One scene: the website's own for this product with the admin's words, or one made around another photo. */
+function seedFrom(e: HeroEdit, p: Product): PerfumeSeed {
+  const own = perfumeSeeds.find((s) => s.slug === e.slug);
+  const words = {
+    id: e.id,
+    // the website's own line break stays while the title is unchanged
+    title: !e.title ? own?.title ?? p.name : own && e.title === oneLine(own.title) ? own.title : e.title,
+    tagline: e.tagline || own?.tagline || "",
+    text: e.text || own?.text || "",
+  };
+  if (own && !e.photo) return { ...own, ...words };
+  const src = e.photo ?? p.image_url;
+  const w = 1080;
+  return {
+    ...words,
+    slug: p.slug,
+    alt: own?.alt ?? altFor(p),
+    layout: "float",
+    photo: { src, w, h: Math.round(w / (imageRatio(src) ?? 1)), alt: `${oneLine(words.title)} by Meraki Blends` },
+    ...groundFrom(e.color ?? lookFor(p.slug).mood),
+  };
+}
+
+/** Builds the scenes from the live catalogue, as arranged in the admin. A product no longer on sale drops out. */
+export function heroScenes(products: Product[], edits: HeroEdit[] | null = null): HeroScene[] {
   const scenes: HeroScene[] = [];
-  for (const s of perfumeSeeds) {
-    const p = products.find((x) => x.slug === s.slug);
-    if (!p) continue;
+  const seeds: PerfumeSeed[] = [];
+  for (const e of edits ?? startingSlides()) {
+    const p = products.find((x) => x.slug === e.slug);
+    if (e.active && p) seeds.push(seedFrom(e, p));
+  }
+  for (const s of seeds) {
+    const p = products.find((x) => x.slug === s.slug)!;
     const forWho = p.collection === "women" ? "For her" : p.collection === "men" ? "For him" : null;
     const notes = [
       { label: "Top", value: p.notes_top.join(", ") },
@@ -188,14 +266,14 @@ export function heroScenes(products: Product[]): HeroScene[] {
     const size = sizeLabel(p);
     scenes.push({
       id: s.id,
-      name: s.title.replace("\n", " "),
+      name: oneLine(s.title),
       kicker: [p.concentration ?? "Eau de parfum", p.family, forWho].filter(Boolean).join(" · "),
       title: s.title,
       tagline: s.tagline,
       text: s.text,
       facts: [...notes, { label: size ?? "Price", value: priceLabel(p) }],
       meta: [size, priceLabel(p)].filter(Boolean).join(" · ") || null,
-      cta: { label: `Explore ${s.title.replace("\n", " ")}`, href: `/product/${p.slug}` },
+      cta: { label: `Explore ${oneLine(s.title)}`, href: `/product/${p.slug}` },
       alt: s.alt,
       tone: s.tone ?? "light",
       layout: s.layout,
@@ -206,5 +284,6 @@ export function heroScenes(products: Product[]): HeroScene[] {
     });
   }
 
-  return scenes;
+  // every slide hidden, or none of its products on sale: the page never opens without its campaign
+  return scenes.length || !edits ? scenes : heroScenes(products);
 }

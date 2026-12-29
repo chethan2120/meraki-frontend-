@@ -49,19 +49,6 @@ export interface Product {
   created_at: string;
 }
 
-/** Homepage hero slide. The image fields match the live homepage_hero_slides table. */
-export interface HeroSlide {
-  id: string;
-  image_url: string;
-  image_url_tablet: string;
-  image_url_mobile: string;
-  /** The words printed in the picture, for screen readers. */
-  alt: string;
-  href: string;
-  sort_order: number;
-  is_active: boolean;
-}
-
 /** Inner-page header image. The image fields match the live page_hero_slides table. */
 export interface PageHeroSlide {
   image_url: string;
@@ -74,6 +61,14 @@ export type PageKey = "default" | "collections" | "story" | "why" | "soaps" | "l
 
 export type TileKind = "shop_filter" | "product_list" | "anchor";
 
+/** A banner on the home page: a finished picture (its words are part of it) that leads to a page. */
+export interface OfferPicture {
+  image: string;
+  href: string;
+  /** What the picture says, for screen readers. */
+  alt: string;
+}
+
 export interface CategoryTile {
   id: string;
   slug: string;
@@ -84,12 +79,14 @@ export interface CategoryTile {
   sort_order: number;
   is_active: boolean;
   empty_message: string | null;
+  /** For a "product_list" tile: the products picked for it in the admin. */
+  product_slugs?: string[];
 }
 
 export interface HomepageMedia {
-  offer_top: string | null;
-  offer_category: string | null;
-  offer_mid: string | null;
+  offer_top: OfferPicture | null;
+  offer_category: OfferPicture | null;
+  offer_mid: OfferPicture | null;
   story_video: string | null;
   why_meraki_video: string | null;
   locations_video: string | null;

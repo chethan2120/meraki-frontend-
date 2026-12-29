@@ -35,7 +35,7 @@ const navLeft = mainNav.slice(0, 4);
 const navRight = mainNav.slice(4);
 
 const megaCards = [
-  { label: "Perfume for him", href: "/shop?collection=men", img: "/images/editorial/midnight-saffron.webp" },
+  { label: "Perfume for him", href: "/shop?collection=men", img: "/images/editorial/midnight-saffron-far.webp" },
   { label: "Perfume for her", href: "/shop?collection=women", img: "/images/editorial/scarlet.webp" },
   { label: "Perfume minis", href: "/shop?type=minis", img: "/images/products/meraki-perfume-minis-pack-of-12-0.webp" },
 ];

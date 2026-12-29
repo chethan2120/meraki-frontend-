@@ -138,14 +138,7 @@ export function GoogleSignIn({ context, rule, onSignedIn }: { context: "signin" 
   };
 
   if (mode === "checking") return <div aria-hidden className="h-[46px] animate-pulse bg-champagne/70" />;
-  if (mode === "off") {
-    // a note for whoever runs the site locally; visitors see the email form only
-    return process.env.NODE_ENV === "production" ? null : (
-      <p className="border border-dashed border-line-strong px-4 py-3 text-xs text-muted">
-        Google sign-in is hidden: Google isn&apos;t switched on in Supabase yet (README → Google sign-in).
-      </p>
-    );
-  }
+  if (mode === "off") return null; // Google isn't switched on in Supabase: the email form only
 
   return (
     <div className="space-y-6">

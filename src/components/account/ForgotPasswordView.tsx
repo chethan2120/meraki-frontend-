@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { requestResetCode, updatePassword, verifyResetCode } from "@/lib/api";
+import { signInAfterReset } from "@/lib/pendingCheckout";
 import { SplitText } from "../motion/SplitText";
 import { Reveal } from "../motion/Reveal";
 import { Eyebrow } from "../ui/SectionHeading";
@@ -20,6 +21,9 @@ const STEPS: { key: Step; label: string }[] = [
   { key: "password", label: "New password" },
 ];
 
+/** The mail server sends one code a minute to an address, and says nothing when asked sooner, so the button waits. */
+const RESEND_WAIT_S = 60;
+
 export function ForgotPasswordView() {
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
@@ -29,6 +33,15 @@ export function ForgotPasswordView() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [resent, setResent] = useState(false);
+  const [wait, setWait] = useState(0);
+  // the page is prerendered without its `?next=`, so the way back is read once it is open
+  const [signInLink, setSignInLink] = useState("/account/login");
+  useEffect(() => setSignInLink(signInAfterReset()), []);
+  useEffect(() => {
+    if (!wait) return;
+    const t = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
 
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +55,20 @@ export function ForgotPasswordView() {
       return setError((x as Error).message);
     }
     setBusy(false);
+    setWait(RESEND_WAIT_S);
     setStep("code");
+  };
+
+  const resend = async () => {
+    setResent(false);
+    setError(null);
+    setWait(RESEND_WAIT_S);
+    try {
+      await requestResetCode(email);
+      setResent(true);
+    } catch (x) {
+      setError((x as Error).message);
+    }
   };
 
   const checkCode = async (e: React.FormEvent) => {
@@ -152,7 +178,7 @@ export function ForgotPasswordView() {
                   <div className="flex flex-wrap items-center gap-3">
                     <button type="submit" disabled={busy || !code} className="btn btn-primary">{busy ? <><Spinner /> Checking</> : "Continue"}</button>
                     <button type="button" onClick={() => { setStep("email"); setCode(""); setError(null); setResent(false); }} className="btn btn-outline"><ArrowLeft size={14} /> Back</button>
-                    <button type="button" onClick={async () => { setResent(false); setError(null); try { await requestResetCode(email); setResent(true); } catch (x) { setError((x as Error).message); } }} className="px-3 text-[0.66rem] font-semibold uppercase tracking-[0.24em] text-gold-deep underline-offset-[6px] hover:underline">Resend code</button>
+                    <button type="button" onClick={resend} disabled={wait > 0} className="px-3 text-[0.66rem] font-semibold uppercase tabular-nums tracking-[0.24em] text-gold-deep underline-offset-[6px] enabled:hover:underline disabled:text-muted">{wait > 0 ? `Resend in ${wait} s` : "Resend code"}</button>
                   </div>
                   <AnimatePresence>{resent && <Notice tone="success">A new code is on its way to {email}.</Notice>}</AnimatePresence>
                 </form>
@@ -178,7 +204,7 @@ export function ForgotPasswordView() {
                   </motion.span>
                   <h2 className="display t-3">Password updated</h2>
                   <p className="mt-3 text-ink-soft">Sign in with your new password.</p>
-                  <Link href="/account/login" className="btn btn-primary mt-8">Back to sign in <ArrowRight size={15} /></Link>
+                  <Link href={signInLink} className="btn btn-primary mt-8">Back to sign in <ArrowRight size={15} /></Link>
                 </div>
               )}
             </motion.div>
@@ -187,7 +213,7 @@ export function ForgotPasswordView() {
 
         {step !== "done" && (
           <div className="mt-16 border-t border-line pt-8">
-            <Link href="/account/login" className="link-lux"><ArrowLeft size={14} /> Back to sign in</Link>
+            <Link href={signInLink} className="link-lux"><ArrowLeft size={14} /> Back to sign in</Link>
           </div>
         )}
       </div>

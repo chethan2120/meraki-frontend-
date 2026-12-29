@@ -3,7 +3,8 @@ import { Fraunces, Jost } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
-import { getProducts, getShippingSettings } from "@/lib/api";
+import { getFonts, getProducts, getShippingSettings } from "@/lib/api";
+import { fontsHref } from "@/lib/content";
 import { business } from "@/lib/data/site";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
@@ -15,6 +16,7 @@ import { ChatAssistant } from "@/components/layout/ChatAssistant";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Toasts } from "@/components/layout/Toasts";
 import { CheckoutModal } from "@/components/shop/CheckoutModal";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 
 /**
  * Content waits for its scroll animations to reveal it. If scripts are off, or have not started
@@ -29,7 +31,8 @@ const NOSCRIPT_CSS =
 /**
  * Fraunces for headings and product names: a warm, full-bodied serif with an expressive italic
  * (its "soft" axis rounds the edges a touch). Jost for text, labels and buttons: a clean geometric
- * sans in the Futura tradition of fashion and perfume houses.
+ * sans in the Futura tradition of fashion and perfume houses. Admin → Fonts can choose others for the whole site:
+ * their stylesheet is then added to the page, and the same two variables point to them.
  */
 const fraunces = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz", "SOFT"], variable: "--font-serif", display: "swap" });
 const jost = Jost({ subsets: ["latin"], variable: "--font-text", display: "swap" });
@@ -55,27 +58,43 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#fbf7f0", colorScheme: "light" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const products = await getProducts();
+  const [products, fonts] = await Promise.all([getProducts(), getFonts()]);
+  const chosenFonts = fontsHref(fonts);
   const shipping = getShippingSettings();
   return (
-    <html lang="en-IN" className={`${fraunces.variable} ${jost.variable}`} suppressHydrationWarning>
+    <html
+      lang="en-IN"
+      className={`${fraunces.variable} ${jost.variable}`}
+      style={{ ...(fonts.heading && { "--font-serif": `"${fonts.heading}"` }), ...(fonts.body && { "--font-text": `"${fonts.body}"` }) } as React.CSSProperties}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: FAILSAFE_JS }} />
         <noscript dangerouslySetInnerHTML={{ __html: NOSCRIPT_CSS }} />
+        {chosenFonts && (
+          <>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+            <link rel="stylesheet" href={chosenFonts} />
+          </>
+        )}
       </head>
       <body>
         <StoreProvider products={products} shipping={shipping}>
           <SmoothScroll>
             <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:bg-ink focus:px-5 focus:py-3 focus:text-paper">Skip to content</a>
-            <AnnouncementBar />
-            <Header />
+            <SiteChrome>
+              <AnnouncementBar />
+              <Header />
+            </SiteChrome>
             <main id="main" className="relative">{children}</main>
-            <Footer />
-            <MobileMenu />
-            <Suspense fallback={null}><SearchOverlay /></Suspense>
-            <ChatAssistant />
-            <WhatsAppButton />
-            <CheckoutModal />
+            <SiteChrome>
+              <Footer />
+              <MobileMenu />
+              <Suspense fallback={null}><SearchOverlay /></Suspense>
+              <ChatAssistant />
+              <WhatsAppButton />
+              <CheckoutModal />
+            </SiteChrome>
             <Toasts />
           </SmoothScroll>
         </StoreProvider>

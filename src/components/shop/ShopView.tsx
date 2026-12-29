@@ -253,7 +253,7 @@ export function ShopView() {
                       exit={{ opacity: 0, scale: 0.96 }}
                       transition={{ duration: 0.8, ease, delay: Math.min(i, 8) * 0.04 }}
                     >
-                      <ProductCard product={p} priority={i < 3} sizes="(max-width: 1024px) 50vw, 28vw" />
+                      <ProductCard product={p} actions priority={i < 3} sizes="(max-width: 1024px) 50vw, 28vw" />
                     </motion.li>
                   ))}
                 </AnimatePresence>
