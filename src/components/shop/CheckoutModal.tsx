@@ -27,7 +27,7 @@ const REQUIRED: [keyof Profile, string][] = [
 ];
 const roundPaise = (n: number) => Math.round(n * 100) / 100;
 
-type Phase = "form" | "paying" | "done" | "failed" | "closed" | "signed-out";
+type Phase = "form" | "paying" | "done" | "failed" | "closed" | "signed-out" | "size-off";
 
 /**
  * Buy now: one product, quantity 1, on a square paper sheet with the label's stripe along its top.
@@ -160,6 +160,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
       const err = e as { dismissed?: boolean; code?: string; missing?: string[]; message?: string };
       if (err.dismissed) return setPhase("closed");
       if (err.code === "not_signed_in") return setPhase("signed-out"); // the session ended while the sheet was open
+      if (err.code === "size_not_found") return setPhase("size-off"); // stopped before any payment: this size has no online price yet
       if (err.code === "profile_incomplete" && err.missing?.length) {
         setChecked({ profile, missing: err.missing });
         return setPhase("form");
@@ -226,6 +227,20 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
         >
           Sign in again
         </Link>
+      </div>
+    );
+
+  if (phase === "size-off")
+    return (
+      <div className="py-6 text-center">
+        <h2 className="display t-3">This size isn’t online yet</h2>
+        <p className="mt-4 text-ink-soft">
+          {displayName(p)} in {sizeText} can’t be bought online just yet. No payment was taken. Choose another size, or order this one on WhatsApp.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <button onClick={closeCheckout} className="btn btn-primary">Choose another size</button>
+          <a href={waLink(`Hello Meraki Blends, I would like to order ${displayName(p)} in ${sizeText}.`)} target="_blank" rel="noopener noreferrer" className="btn btn-outline">Order on WhatsApp</a>
+        </div>
       </div>
     );
 
